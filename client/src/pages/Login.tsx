@@ -14,8 +14,8 @@ export const Login = () => {
                 </h1>
 
                 <form action="" className="flex flex-col gap-5">
-                    <FormField label="Username or email" type='text'/>
-                    <FormField label="Password" type={showPassword ? 'text' : 'password'}/>
+                    <FormField label="Username or email" type='text' required={true}/>
+                    <FormField label="Password" type={showPassword ? 'text' : 'password'} required={true}/>
 
                     <label className="flex cursor-pointer select-none items-center gap-2 text-sm text-gray-400">
                         <input type="checkbox" checked={showPassword}

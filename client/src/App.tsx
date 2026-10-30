@@ -2,13 +2,14 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { MainLayout } from './layouts/MainPage.tsx';
 import {Login} from "./pages/Login.tsx";
 import {Register} from "./pages/Register.tsx";
-
+import {Home} from "./pages/Home.tsx";
 
 export function App() {
   return (
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<MainLayout />}>
+              <Route index element={<Home />} />
               <Route path="login" element={<Login />} />
               <Route path="register" element={<Register />} />
           </Route>

@@ -2,7 +2,9 @@
 
 @theme {
   --color-text: #f72585;
+  --color-text-lighter: rgb(248 71 143 / 0.85);
   --color-bg: #1b263b;
+  --color-bg-darker: #141d2e;
   --color-text-darker: #9f1354;
   --color-bg-lighter: #2d3f65;
   --color-neutral: #7e8ca8;
