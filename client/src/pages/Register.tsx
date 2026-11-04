@@ -4,13 +4,17 @@ import {useForm} from 'react-hook-form';
 import {zodResolver} from '@hookform/resolvers/zod';
 import {registerSchema, type RegisterData} from '../schemas/register.schema';
 import {FormField} from '../components/FormField';
+import {authApi} from "../api/auth.ts";
+import {useNavigate} from "react-router-dom";
+import {parseApiError} from "../helpers/errors.ts";
 
 export const Register = () => {
     const [showPassword, setShowPassword] = useState(false);
-
+    const navigate = useNavigate();
     const {
         register,
         handleSubmit,
+        setError,
         formState: {errors, isSubmitting},
     } = useForm<RegisterData>({
         resolver: zodResolver(registerSchema),
@@ -18,10 +22,16 @@ export const Register = () => {
         reValidateMode: 'onChange',
     });
 
-    const onSubmit = async (data: RegisterData) => {
-        const {...payload} = data;
-        console.log('form data is:', payload);
-        // await api.post('/auth/register', payload)
+    const onSubmit = async ({ ...payload }: RegisterData) => {
+        try {
+            await authApi.register(payload);
+            navigate('/');
+        } catch (e) {
+            const err = parseApiError(e);
+            if (err.code === 'EMAIL_EXISTS') setError('email', { message: err.message });
+            else if (err.code === 'USERNAME_EXISTS') setError('username', { message: err.message });
+            else setError('root', { message: err.message });
+        }
     };
 
     const pwType = showPassword ? 'text' : 'password';
@@ -35,6 +45,9 @@ export const Register = () => {
                 </h1>
 
                 <form className="flex flex-col gap-5" onSubmit={handleSubmit(onSubmit)} noValidate>
+                    {errors.root && (
+                        <p className="text-sm text-red-400 text-center">{errors.root.message}</p>
+                    )}
                     <FormField label="Name" autoFocus {...register('name')} error={errors.name?.message}/>
                     <FormField label="Surname" {...register('surname')} error={errors.surname?.message}/>
                     <FormField label="Username" autoComplete="username" {...register('username')}

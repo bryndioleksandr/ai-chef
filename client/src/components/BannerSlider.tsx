@@ -21,7 +21,7 @@ const defaultBanners = [
         id: 1,
         label: 'New collection',
         buttonText: 'Explore',
-        buttonLink: '/collection',
+        buttonLink: '/login',
         img: '/images/banner.png',
     },
     {
