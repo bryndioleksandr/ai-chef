@@ -7,10 +7,14 @@ import {FormField} from '../components/FormField';
 import {authApi} from "../api/auth.ts";
 import {useNavigate} from "react-router-dom";
 import {parseApiError} from "../helpers/errors.ts";
+import {useDispatch} from "../store/store.ts";
+import {setUser} from "../store/slices/user.ts";
 
 export const Register = () => {
     const [showPassword, setShowPassword] = useState(false);
     const navigate = useNavigate();
+    const dispatch = useDispatch();
+
     const {
         register,
         handleSubmit,
@@ -24,7 +28,8 @@ export const Register = () => {
 
     const onSubmit = async ({ ...payload }: RegisterData) => {
         try {
-            await authApi.register(payload);
+            const result = await authApi.register(payload);
+            dispatch(setUser(result.user))
             navigate('/');
         } catch (e) {
             const err = parseApiError(e);

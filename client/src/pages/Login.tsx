@@ -7,10 +7,13 @@ import {authApi} from "../api/auth.ts";
 import {zodResolver} from "@hookform/resolvers/zod";
 import {useNavigate} from "react-router-dom";
 import {parseApiError} from "../helpers/errors.ts";
+import {setUser} from "../store/slices/user.ts";
+import {useDispatch} from "../store/store.ts";
 
 export const Login = () => {
     const [showPassword, setShowPassword] = useState<boolean>(false);
     const navigate = useNavigate();
+    const dispatch = useDispatch();
 
     const { register, setError, handleSubmit, formState: {errors, isSubmitting}} = useForm<LoginData>({
         resolver: zodResolver(loginSchema),
@@ -20,7 +23,8 @@ export const Login = () => {
 
     const onSubmit = async (data: LoginData) => {
         try {
-            await authApi.login(data);
+            const result = await authApi.login(data);
+            dispatch(setUser(result.user))
             navigate('/');
         }
         catch (e) {
