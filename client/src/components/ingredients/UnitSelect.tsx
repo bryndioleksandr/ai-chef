@@ -1,6 +1,5 @@
 import {FormSelect} from "../FormSelect.tsx";
 import type {IngredientUnit} from "./types.ts";
-import {useState} from "react";
 
 const units = [
     { label: 'Grams (g)', value: 'g' },
@@ -10,15 +9,19 @@ const units = [
     { label: 'Pieces (pcs)', value: 'pcs' },
 ];
 
-export const UnitSelect = () => {
-    const [unit, setUnit] = useState<IngredientUnit>('g')
+interface AmountInputProps {
+    value: string;
+    onChange: (value:IngredientUnit) => void;
+}
+
+export const UnitSelect = ({value, onChange}:AmountInputProps) => {
     return (
         <FormSelect
             label="Unit"
             name="unit"
             options={units}
-            value={unit}
-            onChange={e => setUnit(e.target.value as IngredientUnit)}
+            value={value}
+            onChange={e => onChange(e.target.value as IngredientUnit)}
         />
     )
 }

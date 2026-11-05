@@ -1,10 +1,13 @@
 import {Scale} from 'lucide-react';
 import {FormField} from "../FormField.tsx";
-import {useState} from "react";
 
-export const AmountInput = () => {
-    const [amount, setAmount] = useState<string>('')
+interface AmountInputProps {
+    value: string;
+    onChange: (value:string) => void;
+}
+
+export const AmountInput = ({value, onChange}:AmountInputProps) => {
     return (
-        <FormField value={amount} label='Amount' icon={<Scale/>} onChange={e => setAmount(e.target.value)} />
+        <FormField value={value} label='Amount' icon={<Scale/>} onChange={e => onChange(e.target.value)} />
     )
 }
