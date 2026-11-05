@@ -1,5 +1,6 @@
 import { motion } from 'motion/react';
 import {ButtonLink} from "./ButtonLink.tsx";
+import {ArrowUpRight} from 'lucide-react';
 
 export interface BannerProps {
     label?: string;
@@ -77,7 +78,7 @@ export const Banner = ({
             )}
 
             {buttonText && buttonLink && (
-                <ButtonLink buttonText={buttonText} buttonLink={buttonLink} className='absolute z-20 bottom-10 right-10' />
+                <ButtonLink buttonText={buttonText} buttonLink={buttonLink} className='absolute z-20 bottom-10 right-10' icon={<ArrowUpRight />} />
             )}
         </motion.div>
     );

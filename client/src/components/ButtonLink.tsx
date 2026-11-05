@@ -1,5 +1,6 @@
 import {motion} from "motion/react";
 import {useNavigate} from "react-router-dom";
+import React from "react";
 
 const itemVariants = {
     hidden: {
@@ -16,29 +17,51 @@ const itemVariants = {
     },
 };
 
+type IconPosition = 'left' | 'right';
+
 interface ButtonProps {
-    buttonText:string;
-    buttonLink:string;
+    buttonText: string;
+    buttonLink?: string;
     className?: string;
+    onClick?: () => void;
+    icon?: React.ReactNode;
+    iconPosition?: IconPosition;
 }
 
-export const ButtonLink = ({buttonText, buttonLink, className}:ButtonProps) => {
+export const ButtonLink = ({
+                               buttonText,
+                               buttonLink,
+                               onClick,
+                               icon,
+                               iconPosition = 'right',
+                               className = ''
+                           }: ButtonProps) => {
     const navigate = useNavigate();
+
+    const handleClick = () => {
+        if (onClick) {
+            onClick();
+            return;
+        }
+
+        if (buttonLink) {
+            navigate(buttonLink);
+        }
+    };
+
     return (
         <motion.button
             variants={itemVariants}
-            whileHover={{
-                scale: 1.07,
-                y: -3,
-            }}
-            whileTap={{
-                scale: 0.95,
-            }}
-            className={`px-6 py-3 rounded-xl border border-white/20 shadow-xl text-text bg-bg font-medium ${className}`}
-            onClick={() => navigate(buttonLink)}
+            whileHover={{ scale: 1.07, y: -3 }}
+            whileTap={{ scale: 0.95 }}
+            className={`flex items-center gap-1 px-4 py-3 rounded-xl border border-white/20 shadow-xl text-text bg-bg font-medium ${className}`}
+            onClick={handleClick}
         >
-            {buttonText}
-            <span className="ml-2">→</span>
+            {icon && iconPosition === 'left' && icon}
+
+            <span>{buttonText}</span>
+
+            {icon && iconPosition === 'right' && icon}
         </motion.button>
-    )
-}
+    );
+};

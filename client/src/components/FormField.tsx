@@ -3,9 +3,10 @@ import React from 'react';
 interface FormFieldProps extends React.InputHTMLAttributes<HTMLInputElement> {
     label: string;
     error?: string;
+    icon?: React.ReactNode;
 }
 
-export const FormField = ({ label, error, name, ...props }: FormFieldProps) => {
+export const FormField = ({ label, error, name, icon, ...props }: FormFieldProps) => {
     return (
         <div className="flex flex-col gap-1">
             <div className="relative w-full">
@@ -26,6 +27,11 @@ export const FormField = ({ label, error, name, ...props }: FormFieldProps) => {
                 >
                     {label}
                 </label>
+                {icon && (
+                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400">
+                        {icon}
+                    </span>
+                )}
             </div>
 
             {error && <p className="text-sm text-red-400">{error}</p>}
