@@ -10,7 +10,7 @@ const loadUser = (): User | null => {
         const raw = localStorage.getItem('user');
         return raw ? (JSON.parse(raw) as User) : null;
     } catch {
-        return null; // corrupted JSON or storage unavailable
+        return null;
     }
 };
 

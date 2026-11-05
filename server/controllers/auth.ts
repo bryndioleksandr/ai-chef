@@ -31,6 +31,13 @@ export const login = async (req: Request, res: Response) => {
     res.status(200).json({user});
 };
 
+// req.user is set by the validateToken middleware, so the id comes from the verified cookie
+export const me = async (req: Request, res: Response) => {
+    if (!req.user) throw new UnauthorizedError();
+    const user = await authService.me(req.user.id);
+    res.status(200).json({user});
+};
+
 export const logout = async (_req: Request, res: Response) => {
     res.clearCookie('accessToken', cookieOptions);
     res.clearCookie('refreshToken', {...cookieOptions, maxAge: 0});

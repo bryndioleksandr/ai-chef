@@ -13,11 +13,15 @@ export interface User {
 
 export const authApi = {
     register: async (data: RegisterData) => {
-        const res = await api.post<{ user: User, accessToken: string }>('/auth/register', data);
+        const res = await api.post<{ user: User }>('/auth/register', data);
         return res.data;
     },
     login: async (data: LoginData) => {
-        const res = await api.post<{ user: User, accessToken: string }>('/auth/login', data);
+        const res = await api.post<{ user: User }>('/auth/login', data);
+        return res.data;
+    },
+    me: async () => {
+        const res = await api.get<{ user: User }>('/auth/me');
         return res.data;
     }
 }

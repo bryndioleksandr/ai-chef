@@ -1,6 +1,5 @@
-
 import { motion } from 'motion/react';
-import { useNavigate } from 'react-router-dom';
+import {ButtonLink} from "./ButtonLink.tsx";
 
 export interface BannerProps {
     label?: string;
@@ -50,8 +49,6 @@ export const Banner = ({
                            img,
                            isActive = true,
                        }: Props) => {
-    const navigate = useNavigate();
-
     return (
         <motion.div
             className="relative rounded-3xl shadow-2xl h-100 overflow-hidden"
@@ -80,21 +77,7 @@ export const Banner = ({
             )}
 
             {buttonText && buttonLink && (
-                <motion.button
-                    variants={itemVariants}
-                    whileHover={{
-                        scale: 1.07,
-                        y: -3,
-                    }}
-                    whileTap={{
-                        scale: 0.95,
-                    }}
-                    className="absolute z-20 bottom-10 right-10 px-6 py-3 rounded-xl border border-white/20 shadow-xl text-text bg-bg font-medium"
-                    onClick={() => navigate(buttonLink)}
-                >
-                    {buttonText}
-                    <span className="ml-2">→</span>
-                </motion.button>
+                <ButtonLink buttonText={buttonText} buttonLink={buttonLink} className='absolute z-20 bottom-10 right-10' />
             )}
         </motion.div>
     );

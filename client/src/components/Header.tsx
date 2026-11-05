@@ -21,7 +21,7 @@ export const Header = () => {
                     <div
                         className='flex flex-row items-center gap-2 hover:text-text-darker ease-out duration-200 cursor-pointer'>
                         <User/>
-                        <Link to='/' className='no-underline'>{user.username}</Link>
+                        <Link to='/account' className='no-underline'>{user.username}</Link>
                     </div>
                 ) :
                 (
