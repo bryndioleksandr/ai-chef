@@ -4,21 +4,27 @@ import {UnitSelect} from "./UnitSelect.tsx";
 import {ButtonLink} from "../ButtonLink.tsx";
 import {CirclePlus} from "lucide-react";
 import {useState} from "react";
-import type {Ingredient, IngredientUnit} from "./types.ts";
+import type {IngredientUnit} from "./types.ts";
+import {ingredientSchema} from "../../schemas/ingredient.schema.ts";
 
 export const AddIngredient = ({onIngredientAdd}) => {
-    const [ingredient, setIngredient] = useState<string>('')
-    const [amount, setAmount] = useState<string>('')
-    const [unit, setUnit] = useState<IngredientUnit>('g')
+    const [ingredient, setIngredient] = useState<string>('');
+    const [amount, setAmount] = useState<string>('');
+    const [unit, setUnit] = useState<IngredientUnit>('g');
+    const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
 
     const handleAdd = () => {
-        const newIngredient: Ingredient = {
-            ingredient: ingredient.trim(),
-            amount: amount,
+        const result = ingredientSchema.safeParse({
+            ingredient,
+            amount,
             unit,
-        };
-
-        onIngredientAdd(newIngredient);
+        });
+        if (!result.success) {
+            setFieldErrors(result.error.flatten().fieldErrors);
+            return;
+        }
+        setFieldErrors({});
+        onIngredientAdd(result.data);
 
         setIngredient('');
         setAmount('');
@@ -27,9 +33,9 @@ export const AddIngredient = ({onIngredientAdd}) => {
 
     return (
         <div className="flex flex-col gap-3 p-3">
-            <IngredientInput value={ingredient} onChange={setIngredient}/>
+            <IngredientInput value={ingredient} error={fieldErrors?.ingredient ? fieldErrors?.ingredient[0] : undefined} onChange={setIngredient}/>
             <div className="grid grid-cols-2 gap-3">
-                <AmountInput  value={amount} onChange={setAmount}/>
+                <AmountInput  value={amount} error={fieldErrors?.amount ? fieldErrors?.amount[0] : undefined} onChange={setAmount}/>
                 <UnitSelect  value={unit} onChange={setUnit}/>
             </div>
             <ButtonLink buttonText='Add ingredient' icon={<CirclePlus/>} iconPosition='right' className='justify-center'

@@ -4,10 +4,11 @@ import {FormField} from "../FormField.tsx";
 interface AmountInputProps {
     value: string;
     onChange: (value:string) => void;
+    error?: string;
 }
 
-export const AmountInput = ({value, onChange}:AmountInputProps) => {
+export const AmountInput = ({value, onChange, error}:AmountInputProps) => {
     return (
-        <FormField value={value} label='Amount' icon={<Scale/>} onChange={e => onChange(e.target.value)} />
+        <FormField value={value} label='Amount' icon={<Scale/>} error={error} onChange={e => onChange(e.target.value)} />
     )
 }

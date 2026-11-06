@@ -21,7 +21,7 @@ const defaultBanners = [
         id: 1,
         label: 'New collection',
         buttonText: 'Explore',
-        buttonLink: '/login',
+        buttonLink: '/cooking',
         img: '/images/banner.png',
     },
     {
@@ -64,11 +64,11 @@ export const BannerSlider = ({
             navigation
             pagination={{ clickable: true }}
             loop={banners.length > 1}
-            autoplay={{
-                delay: 5000,
-                disableOnInteraction: false,
-                pauseOnMouseEnter: true,
-            }}
+            // autoplay={{
+            //     delay: 5000,
+            //     disableOnInteraction: false,
+            //     pauseOnMouseEnter: true,
+            // }}
             onSlideChange={(swiper) => {
                 setActiveIndex(swiper.realIndex);
             }}

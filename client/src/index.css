@@ -37,7 +37,6 @@ button {
 
 button:hover {
   background-color: var(--color-bg-lighter);
-  border:0;
   color: var(--color-text);
 }
 
