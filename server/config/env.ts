@@ -11,6 +11,7 @@ const schema = z.object({
     ACCESS_TOKEN_SECRET: z.string().min(5),
     REFRESH_TOKEN_SECRET: z.string().min(5),
     JWT_SECRET: z.string().min(5),
+    ANTHROPIC_API_KEY: z.string().min(5),
 });
 
 const parsed = schema.safeParse(process.env);
