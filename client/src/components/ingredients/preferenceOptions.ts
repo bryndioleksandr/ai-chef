@@ -48,5 +48,17 @@ export const DIET_OPTIONS = toOptions(DIETS, DIET_LABELS);
 export const MEAL_TYPE_OPTIONS = toOptions(MEAL_TYPES, MEAL_TYPE_LABELS);
 export const EXTRA_INGREDIENTS_OPTIONS = toOptions(EXTRA_INGREDIENTS, EXTRA_INGREDIENTS_LABELS);
 
-export const labelsOf = <T extends string>(options: ChipOption<T>[], values: T[]): string[] =>
+export const SPICE_PRESETS = [
+    'paprika', 'smoked paprika', 'cumin', 'coriander', 'turmeric', 'curry powder',
+    'oregano', 'basil', 'thyme', 'rosemary', 'dill', 'parsley', 'bay leaf',
+    'chili flakes', 'cayenne', 'garlic powder', 'onion powder', 'ginger',
+    'cinnamon', 'nutmeg', 'cardamom', 'mustard seeds',
+] as const;
+
+export const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+
+export const SPICE_OPTIONS: ChipOption<string>[] =
+    SPICE_PRESETS.map(value => ({value, label: capitalize(value)}));
+
+export const labelsOf =<T extends string>(options: ChipOption<T>[], values: T[]): string[] =>
     values.map(value => options.find(option => option.value === value)?.label ?? value);

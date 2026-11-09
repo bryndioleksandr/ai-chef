@@ -4,6 +4,7 @@ import {SlidersHorizontal, ChevronDown} from 'lucide-react';
 import {Counter} from "../Counter.tsx";
 import {ChipGroup} from "../ChipGroup.tsx";
 import {Chip} from "../Chip.tsx";
+import {SpiceSelector} from "./SpiceSelector.tsx";
 import type {Cuisine, Diet, ExtraIngredients, MealType} from "../../schemas/recipe-request.schema.ts";
 import {
     CUISINE_OPTIONS,
@@ -36,6 +37,7 @@ export const RecipePreferences = () => {
     const [mealTypes, setSelectedMealTypes] = useState<MealType[]>([]);
     const [extraIngredients, setExtraIngredients] = useState<ExtraIngredients[]>([]);
     const [diet, setDiet] = useState<Diet[]>([]);
+    const [spices, setSpices] = useState<string[]>([]);
 
     const summaryParts = [
         `${servings} ${servings === 1 ? 'serving' : 'servings'}`,
@@ -47,6 +49,8 @@ export const RecipePreferences = () => {
         ]
             .filter(group => group.length > 0)
             .map(group => group.join(', ')),
+        // spices can be 20+ names, so the summary only shows how many
+        ...(spices.length > 0 ? [`${spices.length} ${spices.length === 1 ? 'spice' : 'spices'}`] : []),
     ];
     const hasPreferences = summaryParts.length > 1;
 
@@ -98,6 +102,9 @@ export const RecipePreferences = () => {
                             </Section>
                             <Section title="Diet">
                                 <ChipGroup options={DIET_OPTIONS} selectedValues={diet} onChange={setDiet}/>
+                            </Section>
+                            <Section title="Spices" hint="What's in your spice rack. Leave empty and we'll assume common ones">
+                                <SpiceSelector value={spices} onChange={setSpices}/>
                             </Section>
                         </div>
                     </motion.div>
