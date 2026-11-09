@@ -1,27 +1,33 @@
 import {FormSelect} from "../FormSelect.tsx";
-import type {IngredientUnit} from "./types.ts";
+import {INGREDIENT_UNITS, type IngredientUnit} from "../../schemas/ingredient.schema.ts";
 
-const units = [
-    { label: 'Grams (g)', value: 'g' },
-    { label: 'Kilograms (kg)', value: 'kg' },
-    { label: 'Milliliters (ml)', value: 'ml' },
-    { label: 'Liters (l)', value: 'l' },
-    { label: 'Pieces (pcs)', value: 'pcs' },
-];
+const UNIT_LABELS: Record<IngredientUnit, string> = {
+    g: 'Grams (g)',
+    kg: 'Kilograms (kg)',
+    ml: 'Milliliters (ml)',
+    l: 'Liters (l)',
+    pcs: 'Pieces (pcs)',
+    tsp: 'Teaspoons (tsp)',
+    tbsp: 'Tablespoons (tbsp)',
+};
 
-interface AmountInputProps {
-    value: string;
-    onChange: (value:IngredientUnit) => void;
+const units = INGREDIENT_UNITS.map(unit => ({label: UNIT_LABELS[unit], value: unit}));
+
+interface UnitSelectProps {
+    value: IngredientUnit;
+    onChange: (value: IngredientUnit) => void;
+    error?: string;
 }
 
-export const UnitSelect = ({value, onChange}:AmountInputProps) => {
+export const UnitSelect = ({value, onChange, error}: UnitSelectProps) => {
     return (
         <FormSelect
             label="Unit"
             name="unit"
             options={units}
             value={value}
+            error={error}
             onChange={e => onChange(e.target.value as IngredientUnit)}
         />
-    )
-}
+    );
+};

@@ -1,0 +1,121 @@
+import {useState, type ReactNode} from "react";
+import {AnimatePresence, motion} from "motion/react";
+import {SlidersHorizontal, ChevronDown} from 'lucide-react';
+import {Counter} from "../Counter.tsx";
+import {ChipGroup} from "../ChipGroup.tsx";
+import {Chip} from "../Chip.tsx";
+import type {Cuisine, Diet, ExtraIngredients, MealType} from "../../schemas/recipe-request.schema.ts";
+import {
+    CUISINE_OPTIONS,
+    DIET_OPTIONS,
+    EXTRA_INGREDIENTS_OPTIONS,
+    MEAL_TYPE_OPTIONS,
+    labelsOf,
+} from "./preferenceOptions.ts";
+
+interface SectionProps {
+    title: string;
+    hint?: string;
+    children: ReactNode;
+}
+
+const Section = ({title, hint, children}: SectionProps) => (
+    <div className="flex flex-col gap-2">
+        <div className="flex flex-col">
+            <span className="text-sm font-semibold uppercase tracking-wide text-neutral">{title}</span>
+            {hint && <span className="text-xs text-neutral/70">{hint}</span>}
+        </div>
+        {children}
+    </div>
+);
+
+export const RecipePreferences = () => {
+    const [isExpanded, setIsExpanded] = useState<boolean>(false);
+    const [servings, setServings] = useState<number>(1);
+    const [selectedCuisines, setSelectedCuisines] = useState<Cuisine[]>([]);
+    const [mealTypes, setSelectedMealTypes] = useState<MealType[]>([]);
+    const [extraIngredients, setExtraIngredients] = useState<ExtraIngredients[]>([]);
+    const [diet, setDiet] = useState<Diet[]>([]);
+
+    const summaryParts = [
+        `${servings} ${servings === 1 ? 'serving' : 'servings'}`,
+        ...[
+            labelsOf(CUISINE_OPTIONS, selectedCuisines),
+            labelsOf(MEAL_TYPE_OPTIONS, mealTypes),
+            labelsOf(EXTRA_INGREDIENTS_OPTIONS, extraIngredients),
+            labelsOf(DIET_OPTIONS, diet),
+        ]
+            .filter(group => group.length > 0)
+            .map(group => group.join(', ')),
+    ];
+    const hasPreferences = summaryParts.length > 1;
+
+    return (
+        <div className='m-3 overflow-hidden rounded-xl border border-white/20 bg-bg-darker/40 shadow-xl'>
+            <button
+                type="button"
+                aria-expanded={isExpanded}
+                aria-controls="recipe-preferences-panel"
+                onClick={() => setIsExpanded(prev => !prev)}
+                className="flex w-full items-center justify-between gap-3 p-3 text-left hover:bg-bg-lighter/30"
+            >
+                <span className="flex items-center gap-3">
+                    <SlidersHorizontal size={20}/>
+                    <span className="font-medium">Recipe preferences</span>
+                    <Chip label='Optional' selected={false} isInteractive={false}/>
+                </span>
+                <motion.span animate={{rotate: isExpanded ? 180 : 0}} transition={{duration: 0.2}}>
+                    <ChevronDown/>
+                </motion.span>
+            </button>
+
+            <AnimatePresence initial={false} mode="wait">
+                {isExpanded ? (
+                    <motion.div
+                        key="panel"
+                        id="recipe-preferences-panel"
+                        initial={{height: 0, opacity: 0}}
+                        animate={{height: 'auto', opacity: 1}}
+                        exit={{height: 0, opacity: 0}}
+                        transition={{duration: 0.25, ease: 'easeOut'}}
+                        className="overflow-hidden"
+                    >
+                        <div className="flex flex-col gap-6 border-t border-white/10 p-4">
+                            <Section title="Servings">
+                                <Counter value={servings} onChange={setServings}/>
+                            </Section>
+                            <Section title="Cuisine" hint="Pick any, or leave empty for anything">
+                                <ChipGroup options={CUISINE_OPTIONS} selectedValues={selectedCuisines} manyOptions
+                                           onChange={setSelectedCuisines}/>
+                            </Section>
+                            <Section title="Meal type">
+                                <ChipGroup options={MEAL_TYPE_OPTIONS} selectedValues={mealTypes} manyOptions
+                                           onChange={setSelectedMealTypes}/>
+                            </Section>
+                            <Section title="Extra ingredients" hint="Can the recipe ask you to buy something?">
+                                <ChipGroup options={EXTRA_INGREDIENTS_OPTIONS} selectedValues={extraIngredients}
+                                           onChange={setExtraIngredients}/>
+                            </Section>
+                            <Section title="Diet">
+                                <ChipGroup options={DIET_OPTIONS} selectedValues={diet} onChange={setDiet}/>
+                            </Section>
+                        </div>
+                    </motion.div>
+                ) : (
+                    <motion.div
+                        key="summary"
+                        initial={{opacity: 0}}
+                        animate={{opacity: 1}}
+                        exit={{opacity: 0}}
+                        className="flex flex-wrap items-center gap-2 border-t border-white/10 px-3 py-3"
+                    >
+                        {summaryParts.map(part => (
+                            <Chip key={part} label={part} selected={hasPreferences} isInteractive={false}/>
+                        ))}
+                        {!hasPreferences && <span className="text-sm text-neutral">No preferences set</span>}
+                    </motion.div>
+                )}
+            </AnimatePresence>
+        </div>
+    );
+};

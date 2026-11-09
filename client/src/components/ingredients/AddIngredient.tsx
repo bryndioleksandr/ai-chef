@@ -4,42 +4,129 @@ import {UnitSelect} from "./UnitSelect.tsx";
 import {ButtonLink} from "../ButtonLink.tsx";
 import {CirclePlus} from "lucide-react";
 import {useState} from "react";
-import type {IngredientUnit} from "./types.ts";
-import {ingredientSchema} from "../../schemas/ingredient.schema.ts";
+import {ingredientSchema, type Ingredient, type IngredientUnit, type Quantity} from "../../schemas/ingredient.schema.ts";
 
-export const AddIngredient = ({onIngredientAdd}) => {
-    const [ingredient, setIngredient] = useState<string>('');
-    const [amount, setAmount] = useState<string>('');
+interface AddIngredientProps {
+    onIngredientAdd: (ingredient: Ingredient) => void;
+}
+
+type QuantityMode = Quantity['type'];
+
+const MODES: { value: QuantityMode; label: string }[] = [
+    {value: 'exact', label: 'Exact amount'},
+    {value: 'plenty', label: 'Plenty'},
+    {value: 'to_taste', label: 'To taste'},
+];
+
+const collectErrors = (issues: { path: PropertyKey[]; message: string }[]) => {
+    const errors: Record<string, string> = {};
+    for (const issue of issues) {
+        const key = String(issue.path[issue.path.length - 1] ?? 'form');
+        if (!errors[key]) errors[key] = issue.message;
+    }
+    return errors;
+};
+
+export const AddIngredient = ({onIngredientAdd}: AddIngredientProps) => {
+    const [name, setName] = useState('');
+    const [mode, setMode] = useState<QuantityMode>('exact');
+    const [amount, setAmount] = useState('');
     const [unit, setUnit] = useState<IngredientUnit>('g');
-    const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
+    const [errors, setErrors] = useState<Record<string, string>>({});
+
+    const clearError = (key: string) =>
+        setErrors(prev => {
+            if (!prev[key]) return prev;
+            // eslint-disable-next-line @typescript-eslint/no-unused-vars
+            const {[key]: _removed, ...rest} = prev;
+            return rest;
+        });
 
     const handleAdd = () => {
+        const quantity = mode === 'exact'
+            ? {type: 'exact', amount: amount.replace(',', '.'), unit}
+            : {type: mode};
+
         const result = ingredientSchema.safeParse({
-            ingredient,
-            amount,
-            unit,
+            id: crypto.randomUUID(),
+            name,
+            quantity,
         });
+
         if (!result.success) {
-            setFieldErrors(result.error.flatten().fieldErrors);
+            setErrors(collectErrors(result.error.issues));
             return;
         }
-        setFieldErrors({});
+
         onIngredientAdd(result.data);
 
-        setIngredient('');
+        setErrors({});
+        setName('');
         setAmount('');
         setUnit('g');
-    }
+        setMode('exact');
+    };
 
     return (
         <div className="flex flex-col gap-3 p-3">
-            <IngredientInput value={ingredient} error={fieldErrors?.ingredient ? fieldErrors?.ingredient[0] : undefined} onChange={setIngredient}/>
-            <div className="grid grid-cols-2 gap-3">
-                <AmountInput  value={amount} error={fieldErrors?.amount ? fieldErrors?.amount[0] : undefined} onChange={setAmount}/>
-                <UnitSelect  value={unit} onChange={setUnit}/>
+            <IngredientInput
+                value={name}
+                error={errors.name}
+                onChange={value => {
+                    setName(value);
+                    clearError('name');
+                }}
+            />
+            <div role="radiogroup" aria-label="Quantity type" className="grid grid-cols-3 gap-2">
+                {MODES.map(item => (
+                    <button
+                        key={item.value}
+                        type="button"
+                        role="radio"
+                        aria-checked={mode === item.value}
+                        onClick={() => {
+                            setMode(item.value);
+                            setErrors({});
+                        }}
+                        className={`rounded-lg border px-2 py-2 text-sm ${
+                            mode === item.value
+                                ? 'border-text bg-text/15 text-text'
+                                : 'border-gray-600 text-neutral'
+                        }`}
+                    >
+                        {item.label}
+                    </button>
+                ))}
             </div>
-            <ButtonLink buttonText='Add ingredient' icon={<CirclePlus/>} iconPosition='right' className='justify-center'
-                        onClick={handleAdd}/>
+
+            {mode === 'exact' && (
+                <div className="grid grid-cols-2 gap-3">
+                    <AmountInput
+                        value={amount}
+                        error={errors.amount}
+                        onChange={value => {
+                            setAmount(value);
+                            clearError('amount');
+                        }}
+                    />
+                    <UnitSelect
+                        value={unit}
+                        error={errors.unit}
+                        onChange={value => {
+                            setUnit(value);
+                            clearError('unit');
+                        }}
+                    />
+                </div>
+            )}
+
+            <ButtonLink
+                buttonText='Add ingredient'
+                icon={<CirclePlus/>}
+                iconPosition='right'
+                className='justify-center'
+                onClick={handleAdd}
+            />
         </div>
-    )
-}
+    );
+};

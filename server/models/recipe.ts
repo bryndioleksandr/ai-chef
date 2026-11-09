@@ -8,7 +8,8 @@ const ingredientSchema = new Schema({
 
 const recipeSchema = new Schema({
     ingredients: [ingredientSchema],
-    title: {type: String}
+    title: {type: String, required: true},
+    userId: {type: Schema.Types.ObjectId, ref: "User"}
 },
     {timestamps: true}
 );

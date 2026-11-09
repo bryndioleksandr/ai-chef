@@ -1,0 +1,52 @@
+import {
+    CUISINES, DIETS, MEAL_TYPES, EXTRA_INGREDIENTS,
+    type Cuisine, type Diet, type MealType, type ExtraIngredients,
+} from "../../schemas/recipe-request.schema.ts";
+import type {ChipOption} from "../ChipGroup.tsx";
+
+const CUISINE_LABELS: Record<Cuisine, string> = {
+    italian: 'Italian',
+    asian: 'Asian',
+    mexican: 'Mexican',
+    mediterranean: 'Mediterranean',
+    american: 'American',
+    indian: 'Indian',
+    french: 'French',
+    ukrainian: 'Ukrainian',
+};
+
+const DIET_LABELS: Record<Diet, string> = {
+    none: 'No specific diet',
+    vegetarian: 'Vegetarian',
+    vegan: 'Vegan',
+    pescatarian: 'Pescatarian',
+    keto: 'Keto',
+    gym_lean_bulk: 'Lean bulk',
+    gym_bulk: 'Bulk',
+    gym_cutting: 'Cutting',
+};
+
+const MEAL_TYPE_LABELS: Record<MealType, string> = {
+    breakfast: 'Breakfast',
+    lunch: 'Lunch',
+    dinner: 'Dinner',
+    snack: 'Snack',
+    dessert: 'Dessert',
+};
+
+const EXTRA_INGREDIENTS_LABELS: Record<ExtraIngredients, string> = {
+    none: 'Only my ingredients',
+    few: 'A few extra ingredients',
+    any: 'Any ingredients',
+};
+
+const toOptions = <T extends string>(values: readonly T[], labels: Record<T, string>): ChipOption<T>[] =>
+    values.map(value => ({value, label: labels[value]}));
+
+export const CUISINE_OPTIONS = toOptions(CUISINES, CUISINE_LABELS);
+export const DIET_OPTIONS = toOptions(DIETS, DIET_LABELS);
+export const MEAL_TYPE_OPTIONS = toOptions(MEAL_TYPES, MEAL_TYPE_LABELS);
+export const EXTRA_INGREDIENTS_OPTIONS = toOptions(EXTRA_INGREDIENTS, EXTRA_INGREDIENTS_LABELS);
+
+export const labelsOf = <T extends string>(options: ChipOption<T>[], values: T[]): string[] =>
+    values.map(value => options.find(option => option.value === value)?.label ?? value);
