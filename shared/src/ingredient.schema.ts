@@ -11,8 +11,8 @@ const exactQuantitySchema = z.object({
     unit: z.enum(INGREDIENT_UNITS, {message: 'Choose a measurement unit'}),
 });
 
-const plentyQuantitySchema = z.object({type: z.literal('plenty')});   // "I have lots, AI decides"
-const toTasteQuantitySchema = z.object({type: z.literal('to_taste')}); // spices, salt
+const plentyQuantitySchema = z.object({type: z.literal('plenty')});
+const toTasteQuantitySchema = z.object({type: z.literal('to_taste')});
 
 export const quantitySchema = z.discriminatedUnion('type', [
     exactQuantitySchema,
