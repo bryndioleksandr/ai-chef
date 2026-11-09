@@ -40,3 +40,21 @@ export class ConflictError extends AppError {
         super(409, message, code);
     }
 }
+
+export class UnprocessableError extends AppError {
+    constructor(message = 'Unprocessable request', code = 'UNPROCESSABLE') {
+        super(422, message, code);
+    }
+}
+
+export class BadGatewayError extends AppError {
+    constructor(message = 'Bad gateway', code = 'BAD_GATEWAY') {
+        super(502, message, code);
+    }
+}
+
+export class ServiceUnavailableError extends AppError {
+    constructor(message = 'Service unavailable', code = 'SERVICE_UNAVAILABLE') {
+        super(503, message, code);
+    }
+}

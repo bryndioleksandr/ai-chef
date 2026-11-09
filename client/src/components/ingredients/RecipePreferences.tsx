@@ -5,7 +5,7 @@ import {Counter} from "../Counter.tsx";
 import {ChipGroup} from "../ChipGroup.tsx";
 import {Chip} from "../Chip.tsx";
 import {SpiceSelector} from "./SpiceSelector.tsx";
-import type {Cuisine, Diet, ExtraIngredients, MealType} from "../../schemas/recipe-request.schema.ts";
+import type {Cuisine, Diet, ExtraIngredients, MealType, Preferences} from "@ai-chef/shared";
 import {
     CUISINE_OPTIONS,
     DIET_OPTIONS,
@@ -20,6 +20,11 @@ interface SectionProps {
     children: ReactNode;
 }
 
+interface RecipePreferencesProps {
+    value: Partial<Preferences>;
+    onChange: (next: Partial<Preferences>) => void;
+}
+
 const Section = ({title, hint, children}: SectionProps) => (
     <div className="flex flex-col gap-2">
         <div className="flex flex-col">
@@ -30,14 +35,17 @@ const Section = ({title, hint, children}: SectionProps) => (
     </div>
 );
 
-export const RecipePreferences = () => {
+export const RecipePreferences = ({value, onChange}: RecipePreferencesProps) => {
     const [isExpanded, setIsExpanded] = useState<boolean>(false);
-    const [servings, setServings] = useState<number>(1);
-    const [selectedCuisines, setSelectedCuisines] = useState<Cuisine[]>([]);
-    const [mealTypes, setSelectedMealTypes] = useState<MealType[]>([]);
-    const [extraIngredients, setExtraIngredients] = useState<ExtraIngredients[]>([]);
-    const [diet, setDiet] = useState<Diet[]>([]);
-    const [spices, setSpices] = useState<string[]>([]);
+
+    const update = (patch: Partial<Preferences>) => onChange({...value, ...patch});
+
+    const servings = value.servings ?? 1;
+    const selectedCuisines: Cuisine[] = value.cuisine ?? [];
+    const mealTypes: MealType[] = value.mealType ?? [];
+    const spices = value.spices ?? [];
+    const extraIngredients: ExtraIngredients[] = value.allowExtraIngredients ? [value.allowExtraIngredients] : [];
+    const diet: Diet[] = value.diet ? [value.diet] : [];
 
     const summaryParts = [
         `${servings} ${servings === 1 ? 'serving' : 'servings'}`,
@@ -49,7 +57,6 @@ export const RecipePreferences = () => {
         ]
             .filter(group => group.length > 0)
             .map(group => group.join(', ')),
-        // spices can be 20+ names, so the summary only shows how many
         ...(spices.length > 0 ? [`${spices.length} ${spices.length === 1 ? 'spice' : 'spices'}`] : []),
     ];
     const hasPreferences = summaryParts.length > 1;
@@ -86,25 +93,26 @@ export const RecipePreferences = () => {
                     >
                         <div className="flex flex-col gap-6 border-t border-white/10 p-4">
                             <Section title="Servings">
-                                <Counter value={servings} onChange={setServings}/>
+                                <Counter value={servings} max={12} onChange={servings => update({servings})}/>
                             </Section>
                             <Section title="Cuisine" hint="Pick any, or leave empty for anything">
                                 <ChipGroup options={CUISINE_OPTIONS} selectedValues={selectedCuisines} manyOptions
-                                           onChange={setSelectedCuisines}/>
+                                           onChange={cuisine => update({cuisine})}/>
                             </Section>
                             <Section title="Meal type">
                                 <ChipGroup options={MEAL_TYPE_OPTIONS} selectedValues={mealTypes} manyOptions
-                                           onChange={setSelectedMealTypes}/>
+                                           onChange={mealType => update({mealType})}/>
                             </Section>
                             <Section title="Extra ingredients" hint="Can the recipe ask you to buy something?">
                                 <ChipGroup options={EXTRA_INGREDIENTS_OPTIONS} selectedValues={extraIngredients}
-                                           onChange={setExtraIngredients}/>
+                                           onChange={([allowExtraIngredients]) => update({allowExtraIngredients})}/>
                             </Section>
                             <Section title="Diet">
-                                <ChipGroup options={DIET_OPTIONS} selectedValues={diet} onChange={setDiet}/>
+                                <ChipGroup options={DIET_OPTIONS} selectedValues={diet}
+                                           onChange={([diet]) => update({diet})}/>
                             </Section>
                             <Section title="Spices" hint="What's in your spice rack. Leave empty and we'll assume common ones">
-                                <SpiceSelector value={spices} onChange={setSpices}/>
+                                <SpiceSelector value={spices} onChange={spices => update({spices})}/>
                             </Section>
                         </div>
                     </motion.div>

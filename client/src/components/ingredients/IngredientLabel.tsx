@@ -1,4 +1,4 @@
-import type {Ingredient, Quantity} from "../../schemas/ingredient.schema.ts";
+import type {Ingredient, Quantity} from "@ai-chef/shared";
 import {Utensils} from 'lucide-react';
 import {CloseButton} from "../CloseButton.tsx";
 import React from "react";

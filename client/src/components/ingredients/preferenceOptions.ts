@@ -1,7 +1,7 @@
 import {
     CUISINES, DIETS, MEAL_TYPES, EXTRA_INGREDIENTS,
     type Cuisine, type Diet, type MealType, type ExtraIngredients,
-} from "../../schemas/recipe-request.schema.ts";
+} from "@ai-chef/shared";
 import type {ChipOption} from "../ChipGroup.tsx";
 
 const CUISINE_LABELS: Record<Cuisine, string> = {

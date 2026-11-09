@@ -33,7 +33,6 @@ export const login = async ({usernameOrEmail, password}: LoginInput) => {
 }
 
 export const me = async (id: string) => {
-    // passwordHash is select:false, so it's not loaded here
     const user = await User.findById(id);
     if (!user) throw new NotFoundError('User is not found', 'NOT_FOUND');
 

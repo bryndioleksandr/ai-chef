@@ -3,7 +3,7 @@ import {Plus} from "lucide-react";
 import {ChipGroup} from "../ChipGroup.tsx";
 import {Chip} from "../Chip.tsx";
 import {FormField} from "../FormField.tsx";
-import {MAX_SPICES, spiceSchema} from "../../schemas/recipe-request.schema.ts";
+import {MAX_SPICES, spiceSchema} from "@ai-chef/shared";
 import {SPICE_OPTIONS, SPICE_PRESETS, capitalize} from "./preferenceOptions.ts";
 
 interface SpiceSelectorProps {
@@ -80,7 +80,7 @@ export const SpiceSelector = ({value, onChange}: SpiceSelectorProps) => {
                     type="button"
                     aria-label="Add spice"
                     onClick={handleAddCustom}
-                    className="flex h-[3.25rem] w-[3.25rem] shrink-0 items-center justify-center rounded-lg border border-gray-600 text-neutral transition-colors hover:border-text/60 hover:bg-text/10 hover:text-text"
+                    className="flex h-13 w-13 shrink-0 items-center justify-center rounded-lg border border-gray-600 text-neutral transition-colors hover:border-text/60 hover:bg-text/10 hover:text-text"
                 >
                     <Plus/>
                 </button>

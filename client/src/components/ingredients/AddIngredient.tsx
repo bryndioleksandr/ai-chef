@@ -4,7 +4,7 @@ import {UnitSelect} from "./UnitSelect.tsx";
 import {ButtonLink} from "../ButtonLink.tsx";
 import {CirclePlus} from "lucide-react";
 import {useState} from "react";
-import {ingredientSchema, type Ingredient, type IngredientUnit, type Quantity} from "../../schemas/ingredient.schema.ts";
+import {ingredientSchema, type Ingredient, type IngredientUnit, type Quantity} from "@ai-chef/shared";
 
 interface AddIngredientProps {
     onIngredientAdd: (ingredient: Ingredient) => void;

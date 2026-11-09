@@ -1,5 +1,5 @@
 import {FormSelect} from "../FormSelect.tsx";
-import {INGREDIENT_UNITS, type IngredientUnit} from "../../schemas/ingredient.schema.ts";
+import {INGREDIENT_UNITS, type IngredientUnit} from "@ai-chef/shared";
 
 const UNIT_LABELS: Record<IngredientUnit, string> = {
     g: 'Grams (g)',

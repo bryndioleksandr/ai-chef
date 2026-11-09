@@ -1,13 +1,15 @@
 import {AddIngredient} from "./AddIngredient.tsx";
-import type {Ingredient} from "../../schemas/ingredient.schema.ts";
+import {recipeRequestSchema, type Ingredient, type Preferences} from "@ai-chef/shared";
 import {useState} from "react";
 import {IngredientLabel} from "./IngredientLabel.tsx";
 import {Sparkles} from "lucide-react";
 import {ButtonLink} from "../ButtonLink.tsx";
 import {RecipePreferences} from "./RecipePreferences.tsx";
+import {recipeGeneratorApi} from "../../api/recipe-generator.ts";
 
 export const ResultIngredients = () => {
     const [ingredients, setIngredients] = useState<Ingredient[]>([]);
+    const [preferences, setPreferences] = useState<Partial<Preferences>>({});
 
     const handleAddIngredient = (newIngredient: Ingredient) => {
         setIngredients(prev => [...prev, newIngredient]);
@@ -16,16 +18,19 @@ export const ResultIngredients = () => {
         setIngredients(prev => prev.filter(item => item.id !== id));
     }
 
-    const handleGenerateRecipe = () => {
-
+    const handleGenerateRecipe = async() => {
+        const resultObject = recipeRequestSchema.safeParse({ingredients, preferences});
+        const recipe = await recipeGeneratorApi.generate(resultObject.data)
+        console.log(recipe);
     }
+
     return (
         <div className="flex flex-col">
             <div className="flex flex-col gap-2">
                 <span>Add an ingredient</span>
                 <AddIngredient onIngredientAdd={handleAddIngredient}/>
             </div>
-            <RecipePreferences />
+            <RecipePreferences value={preferences} onChange={setPreferences}/>
             <div className="flex flex-col gap-2 p-3">
                 {ingredients.length === 0 ? (
                     <span>No ingredients yet...</span>
