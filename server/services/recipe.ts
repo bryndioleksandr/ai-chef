@@ -74,3 +74,68 @@ export const generate = async (data: RecipeRequest): Promise<RecipeResponse> => 
 
     return response.parsed_output;
 };
+
+type OnTextChunk = (text: string) => void;
+
+export const generateStream = async (
+    data: RecipeRequest,
+    onText: OnTextChunk,
+): Promise<RecipeResponse> => {
+    let stream;
+
+    try {
+        stream = client.messages.stream(
+            {
+                model: MODEL,
+                max_tokens: MAX_OUTPUT_TOKENS,
+                system: SYSTEM_PROMPT,
+                messages: [
+                    {
+                        role: 'user',
+                        content: buildUserPrompt(data),
+                    },
+                ],
+                output_config: {
+                    format: zodOutputFormat(recipeResponseSchema),
+                },
+            },
+            {
+                timeout: REQUEST_TIMEOUT_MS,
+            },
+        );
+
+        stream.on('text', onText);
+
+        const response = await stream.finalMessage();
+
+        logger.info(
+            `Recipe generated: in=${response.usage.input_tokens} out=${response.usage.output_tokens} stop=${response.stop_reason}`,
+        );
+
+        if (response.stop_reason === 'refusal') {
+            throw new UnprocessableError(
+                'The AI could not create a recipe from this request',
+                'AI_REFUSED',
+            );
+        }
+
+        if (response.stop_reason === 'max_tokens') {
+            throw new BadGatewayError(
+                'AI response was cut off, please try again',
+                'AI_TRUNCATED',
+            );
+        }
+
+        if (!response.parsed_output) {
+            throw new BadGatewayError(
+                'AI returned an empty recipe, please try again',
+                'AI_INVALID_OUTPUT',
+            );
+        }
+
+        return response.parsed_output;
+
+    } catch (err) {
+        throw toAppError(err);
+    }
+};

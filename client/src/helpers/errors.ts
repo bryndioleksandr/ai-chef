@@ -7,7 +7,7 @@ export interface ApiError {
     status?: number;
 }
 
-const serverErrorSchema = z.object({
+export const serverErrorSchema = z.object({
     error: z.object({
         code: z.string(),
         message: z.string(),
