@@ -3,3 +3,4 @@ export * from './recipe-request.schema';
 export * from './recipe-response.schema';
 export * from './recipe-response.schema';
 export * from './types';
+export * from './unsplash-image.schema';

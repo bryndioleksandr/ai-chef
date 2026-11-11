@@ -7,7 +7,7 @@ import {ButtonLink} from "../ButtonLink.tsx";
 import {RecipePreferences} from "./RecipePreferences.tsx";
 import {recipeGeneratorApi} from "../../api/recipe-generator.ts";
 import {parse} from "partial-json";
-import type {DeepPartial} from "@ai-chef/shared";
+import type {DeepPartial, UnsplashImageResponse} from "@ai-chef/shared";
 import {RecipeResult} from "./RecipeResult.tsx";
 
 export const ResultIngredients = () => {
@@ -16,6 +16,7 @@ export const ResultIngredients = () => {
     const [recipe, setRecipe] = useState<RecipeResponse | null>(null);
     const [streamedText, setStreamedText] = useState<string>('');
     const [isGenerating, setIsGenerating] = useState(false);
+    const [image, setImage] = useState<UnsplashImageResponse | null>(null);
     const abortControllerRef = useRef<AbortController | null>(null);
 
 
@@ -40,6 +41,7 @@ export const ResultIngredients = () => {
         setIsGenerating(true);
         setStreamedText('');
         setRecipe(null);
+        setImage(null);
         const controller = new AbortController();
         abortControllerRef.current = controller;
 
@@ -50,6 +52,7 @@ export const ResultIngredients = () => {
                     onText: (text) => {
                         setStreamedText(prev => prev + text);
                     },
+                    onImage: setImage,
                 },
                 controller.signal,
             );
@@ -129,7 +132,7 @@ export const ResultIngredients = () => {
                 )}
             </div>
             <div className="flex">
-                <RecipeResult recipe={recipe ?? streamedRecipe ?? {}} isStreaming={isGenerating} />
+                <RecipeResult recipe={recipe ?? streamedRecipe ?? {}} image={image} isStreaming={isGenerating} />
             </div>
         </div>
     )

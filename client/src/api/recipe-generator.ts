@@ -1,4 +1,9 @@
-import type {RecipeRequest, RecipeResponse} from "@ai-chef/shared";
+import {
+    type RecipeRequest,
+    type RecipeResponse,
+    type UnsplashImageResponse,
+    unsplashImageResponseSchema
+} from "@ai-chef/shared";
 import  {recipeResponseSchema} from "@ai-chef/shared";
 import {createParser} from "eventsource-parser";
 import {serverErrorSchema} from "../helpers/errors.ts";
@@ -9,6 +14,7 @@ const streamTextSchema = z.object({text: z.string()});
 
 type StreamCallbacks = {
     onText: (text: string) => void;
+    onImage: (image: UnsplashImageResponse) => void;
 };
 
 
@@ -56,6 +62,13 @@ export const recipeGeneratorApi = {
                         return;
                     }
                     recipe = result.data;
+                    return;
+                }
+
+                if(event.event === 'image') {
+                    const result = unsplashImageResponseSchema.safeParse(payload);
+                    if (result.success) callbacks.onImage(result.data);
+                    else console.warn('Ignoring invalid image from server:', result.error);
                     return;
                 }
 

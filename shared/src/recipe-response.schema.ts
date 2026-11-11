@@ -19,6 +19,7 @@ const nutritionMacrosSchema = z.object({
 const recipeIngredientSchema = ingredientSchema.omit({id: true, mustUse: true});
 
 export const recipeResponseSchema = z.object({
+    imageSearchQuery: z.string().min(1).max(30).optional().describe('Short English search query for finding photo via unsplash of the finished dish'),
     title: z.string().min(3).describe('Short appetizing dish name, plain text, no markdown'),
     description: z.string().min(10).describe('One or two sentences describing the dish'),
     servings: z.number().min(1).max(12).describe('Number of servings this recipe yields'),

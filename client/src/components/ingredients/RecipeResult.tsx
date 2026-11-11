@@ -1,13 +1,17 @@
-import type {RecipeResponse} from "@ai-chef/shared";
-import type {DeepPartial} from "@ai-chef/shared";
+import type {ReactNode} from "react";
+import {ChefHat, Clock, Flame, Info, Users} from "lucide-react";
+import type {DeepPartial, RecipeResponse, UnsplashImageResponse} from "@ai-chef/shared";
 import {Skeleton} from "../Skeleton.tsx";
 
 type PartialRecipe = DeepPartial<RecipeResponse>;
 
 interface RecipeResultProps {
     recipe: PartialRecipe;
+    image: UnsplashImageResponse | null;
     isStreaming: boolean;
 }
+
+const UTM = '?utm_source=ai-chef&utm_medium=referral';
 
 const formatQuantity = (quantity: NonNullable<PartialRecipe['ingredients']>[number]['quantity']): string => {
     if (!quantity) return '';
@@ -23,7 +27,13 @@ const formatQuantity = (quantity: NonNullable<PartialRecipe['ingredients']>[numb
     }
 };
 
-export const RecipeResult = ({recipe, isStreaming}: RecipeResultProps) => {
+const SectionTitle = ({children}: { children: ReactNode }) => (
+    <h3 className="text-sm font-semibold uppercase tracking-wide text-neutral">{children}</h3>
+);
+
+export const RecipeResult = ({recipe, image, isStreaming}: RecipeResultProps) => {
+    if (!isStreaming && Object.keys(recipe).length === 0) return null;
+
     const {
         title, description, servings, prepTimeMinutes, cookTimeMinutes,
         difficulty, ingredients, steps, nutritionMacrosTotal, safety,
@@ -32,103 +42,167 @@ export const RecipeResult = ({recipe, isStreaming}: RecipeResultProps) => {
     const placeholder = (className: string) => (isStreaming ? <Skeleton className={className}/> : null);
 
     const meta = [
-        {label: 'Servings', value: servings},
-        {label: 'Prep', value: prepTimeMinutes !== undefined ? `${prepTimeMinutes} min` : undefined},
-        {label: 'Cook', value: cookTimeMinutes !== undefined ? `${cookTimeMinutes} min` : undefined},
-        {label: 'Difficulty', value: difficulty},
+        {label: 'Servings', icon: <Users size={16}/>, value: servings},
+        {label: 'Prep', icon: <Clock size={16}/>, value: prepTimeMinutes !== undefined ? `${prepTimeMinutes} min` : undefined},
+        {label: 'Cook', icon: <Flame size={16}/>, value: cookTimeMinutes !== undefined ? `${cookTimeMinutes} min` : undefined},
+        {label: 'Difficulty', icon: <ChefHat size={16}/>, value: difficulty},
     ];
 
     const macros = nutritionMacrosTotal && !isStreaming
         ? [
-            {label: 'Calories', value: nutritionMacrosTotal.calories, unit: 'kcal'},
-            {label: 'Protein', value: nutritionMacrosTotal.proteinG, unit: 'g'},
-            {label: 'Carbs', value: nutritionMacrosTotal.carbsG, unit: 'g'},
-            {label: 'Fat', value: nutritionMacrosTotal.fatG, unit: 'g'},
-            {label: 'Fiber', value: nutritionMacrosTotal.fiberG, unit: 'g'},
+            {label: 'Protein', value: nutritionMacrosTotal.proteinG},
+            {label: 'Carbs', value: nutritionMacrosTotal.carbsG},
+            {label: 'Fat', value: nutritionMacrosTotal.fatG},
+            {label: 'Fiber', value: nutritionMacrosTotal.fiberG},
         ].filter(m => m.value !== undefined)
         : null;
 
     return (
-        <div className="flex flex-col gap-6" aria-busy={isStreaming}>
-            <section className="flex flex-col gap-2">
-                {title ? <h2 className="text-2xl font-semibold">{title}</h2> : placeholder('h-8 w-2/3')}
-                {description ? <p>{description}</p> : placeholder('h-4 w-full')}
-            </section>
+        <article
+            aria-busy={isStreaming}
+            className="m-3 flex w-full flex-col gap-8 rounded-xl border border-white/20 bg-bg-darker/40 p-5 shadow-xl sm:p-8"
+        >
+            {image ? (
+                <figure className="flex flex-col gap-2">
+                    <img
+                        src={image.urls.regular}
+                        alt={image.alt_description ?? title ?? 'Photo of the dish'}
+                        className="aspect-video w-full rounded-lg object-cover"
+                    />
+                    <figcaption className="text-xs text-neutral">
+                        Photo by{' '}
+                        <a href={`${image.user.links.html}${UTM}`} target="_blank" rel="noreferrer"
+                           className="underline hover:text-text">{image.user.name}</a>
+                        {' '}on{' '}
+                        <a href={`https://unsplash.com/${UTM}`} target="_blank" rel="noreferrer"
+                           className="underline hover:text-text">Unsplash</a>
+                    </figcaption>
+                </figure>
+            ) : (
+                isStreaming && <Skeleton className="aspect-video w-full"/>
+            )}
 
-            <section className="flex flex-wrap gap-4">
-                {meta.map(({label, value}) =>
+            <header className="flex flex-col gap-3">
+                {title
+                    ? <h2 className="text-3xl font-bold leading-tight text-text">{title}</h2>
+                    : placeholder('h-9 w-2/3')}
+                {description
+                    ? <p className="leading-relaxed text-slate-300">{description}</p>
+                    : isStreaming && (
+                    <div className="flex flex-col gap-2">
+                        <Skeleton className="h-4 w-full"/>
+                        <Skeleton className="h-4 w-4/5"/>
+                    </div>
+                )}
+            </header>
+
+            <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                {meta.map(({label, icon, value}) =>
                     value !== undefined ? (
-                        <div key={label} className="flex flex-col">
-                            <span className="text-xs uppercase text-neutral-500">{label}</span>
-                            <span className="font-medium">{value}</span>
+                        <div key={label}
+                             className="flex flex-col gap-1 rounded-lg border border-white/10 bg-bg/60 px-3 py-2">
+                            <span className="flex items-center gap-1.5 text-xs uppercase tracking-wide text-neutral">
+                                {icon}{label}
+                            </span>
+                            <span className="font-semibold text-slate-100">{value}</span>
                         </div>
                     ) : (
-                        isStreaming && <Skeleton key={label} className="h-10 w-20"/>
+                        isStreaming && <Skeleton key={label} className="h-14 w-full"/>
                     ),
                 )}
             </section>
 
-            <section className="flex flex-col gap-2">
-                <h3 className="text-lg font-semibold">Ingredients</h3>
+            <section className="flex flex-col gap-3">
+                <SectionTitle>Ingredients</SectionTitle>
                 {ingredients?.length ? (
-                    <ul className="flex flex-col gap-1">
+                    <ul className="grid grid-cols-1 gap-x-8 md:grid-cols-2">
                         {ingredients.map((ingredient, i) => (
-                            <li key={i} className="flex justify-between gap-4">
-                                <span>{ingredient.name}</span>
-                                <span className="text-neutral-500">{formatQuantity(ingredient.quantity)}</span>
+                            <li key={i}
+                                className="flex items-baseline justify-between gap-4 border-b border-white/10 py-2">
+                                <span className="capitalize text-slate-100">{ingredient.name}</span>
+                                <span className="shrink-0 text-sm tabular-nums text-neutral">
+                                    {formatQuantity(ingredient.quantity)}
+                                </span>
                             </li>
                         ))}
                     </ul>
                 ) : (
-                    placeholder('h-24 w-full')
+                    isStreaming && (
+                        <div className="flex flex-col gap-2">
+                            <Skeleton className="h-6 w-full"/>
+                            <Skeleton className="h-6 w-full"/>
+                            <Skeleton className="h-6 w-full"/>
+                        </div>
+                    )
                 )}
             </section>
 
-            <section className="flex flex-col gap-2">
-                <h3 className="text-lg font-semibold">Steps</h3>
+            <section className="flex flex-col gap-3">
+                <SectionTitle>Steps</SectionTitle>
                 {steps?.length ? (
-                    <ol className="flex flex-col gap-2">
+                    <ol className="flex flex-col gap-4">
                         {steps.map((step, i) => (
-                            <li key={i} className="flex gap-3">
-                                <span className="font-semibold">{step.order ?? i + 1}.</span>
-                                <span>
-                                    {step.instruction}
-                                    {step.durationMinutes !== undefined && (
-                                        <span className="text-neutral-500"> ({step.durationMinutes} min)</span>
-                                    )}
+                            <li key={i} className="flex gap-4">
+                                <span
+                                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-text/60 bg-text/10 text-sm font-semibold text-text">
+                                    {step.order ?? i + 1}
                                 </span>
+                                <div className="flex flex-col gap-1 pt-0.5">
+                                    <p className="leading-relaxed text-slate-200">{step.instruction}</p>
+                                    {step.durationMinutes !== undefined && (
+                                        <span className="flex items-center gap-1 text-xs text-neutral">
+                                            <Clock size={12}/>{step.durationMinutes} min
+                                        </span>
+                                    )}
+                                </div>
                             </li>
                         ))}
                     </ol>
                 ) : (
-                    placeholder('h-32 w-full')
+                    isStreaming && (
+                        <div className="flex flex-col gap-3">
+                            <Skeleton className="h-12 w-full"/>
+                            <Skeleton className="h-12 w-full"/>
+                            <Skeleton className="h-12 w-full"/>
+                        </div>
+                    )
                 )}
             </section>
 
-            <section className="flex flex-col gap-2">
-                <h3 className="text-lg font-semibold">Nutrition (whole recipe)</h3>
-                {macros ? (
+            <section className="flex flex-col gap-3">
+                <SectionTitle>Nutrition (whole recipe)</SectionTitle>
+                {macros && nutritionMacrosTotal ? (
                     <>
-                        <div className="flex flex-wrap gap-4">
-                            {macros.map(({label, value, unit}) => (
-                                <div key={label} className="flex flex-col">
-                                    <span className="text-xs uppercase text-neutral-500">{label}</span>
-                                    <span className="font-medium">{value} {unit}</span>
+                        <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+                            <div
+                                className="col-span-2 flex flex-col gap-1 rounded-lg border border-text/40 bg-text/10 px-3 py-2 sm:col-span-1">
+                                <span className="text-xs uppercase tracking-wide text-neutral">Calories</span>
+                                <span className="text-lg font-bold text-text">
+                                    {nutritionMacrosTotal.calories} <span
+                                    className="text-sm font-medium">kcal</span>
+                                </span>
+                            </div>
+                            {macros.map(({label, value}) => (
+                                <div key={label}
+                                     className="flex flex-col gap-1 rounded-lg border border-white/10 bg-bg/60 px-3 py-2">
+                                    <span className="text-xs uppercase tracking-wide text-neutral">{label}</span>
+                                    <span className="text-lg font-semibold text-slate-100">{value} g</span>
                                 </div>
                             ))}
                         </div>
-                        <p className="text-xs text-neutral-500">
-                            Estimates only, not medical advice.
-                        </p>
+                        <p className="text-xs text-neutral">Estimates only, not medical advice.</p>
                     </>
                 ) : (
-                    placeholder('h-12 w-full')
+                    isStreaming && <Skeleton className="h-16 w-full"/>
                 )}
             </section>
 
             {safety && !isStreaming && (
-                <p className="text-sm text-neutral-600">{safety}</p>
+                <aside className="flex gap-3 rounded-lg border border-white/10 bg-bg/60 p-4 text-sm text-slate-400">
+                    <Info size={18} className="mt-0.5 shrink-0 text-neutral"/>
+                    <p className="leading-relaxed">{safety}</p>
+                </aside>
             )}
-        </div>
+        </article>
     );
 };

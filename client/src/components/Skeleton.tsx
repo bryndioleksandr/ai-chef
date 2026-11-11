@@ -4,6 +4,6 @@ interface SkeletonProps {
 
 export const Skeleton = ({className = ''}: SkeletonProps) => {
     return (
-        <div className={`animate-pulse bg-neutral-200 rounded-md ${className}`} />
+        <div className={`animate-pulse bg-bg-lighter/60 rounded-md ${className}`} />
     );
 };
