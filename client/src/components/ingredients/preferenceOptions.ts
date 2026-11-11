@@ -48,6 +48,14 @@ export const DIET_OPTIONS = toOptions(DIETS, DIET_LABELS);
 export const MEAL_TYPE_OPTIONS = toOptions(MEAL_TYPES, MEAL_TYPE_LABELS);
 export const EXTRA_INGREDIENTS_OPTIONS = toOptions(EXTRA_INGREDIENTS, EXTRA_INGREDIENTS_LABELS);
 
+
+export const MAX_TIME_PRESETS = [15, 30, 45, 60, 90, 120] as const;
+
+export const MAX_TIME_OPTIONS: ChipOption<string>[] = MAX_TIME_PRESETS.map(minutes => ({
+    value: String(minutes),
+    label: minutes >= 60 && minutes % 60 === 0 ? `${minutes / 60} h` : `${minutes} min`,
+}));
+
 export const SPICE_PRESETS = [
     'paprika', 'smoked paprika', 'cumin', 'coriander', 'turmeric', 'curry powder',
     'oregano', 'basil', 'thyme', 'rosemary', 'dill', 'parsley', 'bay leaf',

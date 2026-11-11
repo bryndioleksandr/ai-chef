@@ -10,6 +10,7 @@ import {
     CUISINE_OPTIONS,
     DIET_OPTIONS,
     EXTRA_INGREDIENTS_OPTIONS,
+    MAX_TIME_OPTIONS,
     MEAL_TYPE_OPTIONS,
     labelsOf,
 } from "./preferenceOptions.ts";
@@ -46,9 +47,11 @@ export const RecipePreferences = ({value, onChange}: RecipePreferencesProps) => 
     const spices = value.spices ?? [];
     const extraIngredients: ExtraIngredients[] = value.allowExtraIngredients ? [value.allowExtraIngredients] : [];
     const diet: Diet[] = value.diet ? [value.diet] : [];
+    const maxTime: string[] = value.maxTimeMinutes ? [String(value.maxTimeMinutes)] : [];
 
     const summaryParts = [
         `${servings} ${servings === 1 ? 'serving' : 'servings'}`,
+        ...(value.maxTimeMinutes ? [`≤ ${labelsOf(MAX_TIME_OPTIONS, maxTime)[0]}`] : []),
         ...[
             labelsOf(CUISINE_OPTIONS, selectedCuisines),
             labelsOf(MEAL_TYPE_OPTIONS, mealTypes),
@@ -94,6 +97,10 @@ export const RecipePreferences = ({value, onChange}: RecipePreferencesProps) => 
                         <div className="flex flex-col gap-6 border-t border-white/10 p-4">
                             <Section title="Servings">
                                 <Counter value={servings} max={12} onChange={servings => update({servings})}/>
+                            </Section>
+                            <Section title="Max cooking time" hint="Total time, prep + cooking. Leave empty for no limit">
+                                <ChipGroup options={MAX_TIME_OPTIONS} selectedValues={maxTime}
+                                           onChange={([minutes]) => update({maxTimeMinutes: minutes ? Number(minutes) : undefined})}/>
                             </Section>
                             <Section title="Cuisine" hint="Pick any, or leave empty for anything">
                                 <ChipGroup options={CUISINE_OPTIONS} selectedValues={selectedCuisines} manyOptions

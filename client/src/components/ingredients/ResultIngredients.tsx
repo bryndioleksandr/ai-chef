@@ -7,12 +7,8 @@ import {ButtonLink} from "../ButtonLink.tsx";
 import {RecipePreferences} from "./RecipePreferences.tsx";
 import {recipeGeneratorApi} from "../../api/recipe-generator.ts";
 import {parse} from "partial-json";
-
-export type DeepPartial<T> = T extends (infer U)[]
-    ? DeepPartial<U>[]
-    : T extends object
-        ? { [K in keyof T]?: DeepPartial<T[K]> }
-        : T;
+import type {DeepPartial} from "@ai-chef/shared";
+import {RecipeResult} from "./RecipeResult.tsx";
 
 export const ResultIngredients = () => {
     const [ingredients, setIngredients] = useState<Ingredient[]>([]);
@@ -131,6 +127,9 @@ export const ResultIngredients = () => {
                         </div>
                     </>
                 )}
+            </div>
+            <div className="flex">
+                <RecipeResult recipe={recipe ?? streamedRecipe ?? {}} isStreaming={isGenerating} />
             </div>
         </div>
     )
