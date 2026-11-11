@@ -2,6 +2,10 @@ import type {RecipeRequest, RecipeResponse} from "@ai-chef/shared";
 import  {recipeResponseSchema} from "@ai-chef/shared";
 import {createParser} from "eventsource-parser";
 import {serverErrorSchema} from "../helpers/errors.ts";
+import {z} from "zod";
+
+const streamErrorSchema = z.object({message: z.string(), code: z.string()});
+const streamTextSchema = z.object({text: z.string()});
 
 type StreamCallbacks = {
     onText: (text: string) => void;
@@ -13,12 +17,13 @@ export const recipeGeneratorApi = {
     //     const res = await api.post<RecipeResponse | string>('/recipe/generate', data);
     //     return res.data;
     // },
-    generate: async (data: RecipeRequest, callbacks: StreamCallbacks):Promise<RecipeResponse> => {
+    generate: async (data: RecipeRequest, callbacks: StreamCallbacks, signal?:AbortSignal):Promise<RecipeResponse> => {
         const response = await fetch('http://localhost:5501/recipe/generate', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
             },
+            signal,
             body: JSON.stringify(data),
         });
         if (!response.ok || !response.body) {
@@ -33,23 +38,38 @@ export const recipeGeneratorApi = {
         let streamError: Error | null = null;
         const parser = createParser({
             onEvent(event) {
+                if (event.data === '[DONE]') return;
+
+                let payload: unknown;
+                try {
+                    payload = JSON.parse(event.data);
+                } catch {
+                    streamError = new Error('Malformed event from server');
+                    return;
+                }
+
                 if (event.event === 'complete') {
-                    recipe =  recipeResponseSchema.safeParse(event.data).data;
+                    const result = recipeResponseSchema.safeParse(payload);
+                    if (!result.success) {
+                        console.error('Invalid recipe from server:', result.error);
+                        streamError = new Error('Server returned an invalid recipe');
+                        return;
+                    }
+                    recipe = result.data;
                     return;
                 }
 
                 if (event.event === 'error') {
-                    const error = recipeResponseSchema.safeParse(event.data).error;
-                    streamError = new Error(error.message);
+                    const result = streamErrorSchema.safeParse(payload);
+                    streamError = new Error(
+                        result.success ? `${result.data.message} (${result.data.code})` : 'Recipe generation failed',
+                    );
                     return;
                 }
 
-                if (event.data === '[DONE]') return;
-
-                const parsed = JSON.parse(event.data);
-
-                if (parsed.text) {
-                    callbacks.onText(parsed.text);
+                const result = streamTextSchema.safeParse(payload);
+                if (result.success) {
+                    callbacks.onText(result.data.text);
                 }
             },
         });
@@ -71,10 +91,11 @@ export const recipeGeneratorApi = {
         }
         if (streamError) throw streamError;
 
-        if (!recipe) {
+        const finalRecipe = recipe as RecipeResponse | null;
+        if (!finalRecipe) {
             throw new Error('Recipe generation completed without a result');
         }
 
-        return recipe;
+        return finalRecipe;
     },
 };

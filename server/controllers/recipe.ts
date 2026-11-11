@@ -14,6 +14,13 @@ export const generateRecipeStream = async (req: Request, res: Response) => {
     res.setHeader('Content-Type', 'text/event-stream');
     res.setHeader('Cache-Control', 'no-cache');
     res.setHeader('Connection', 'keep-alive');
+    const controller = new AbortController();
+
+    res.on('close', () => {
+        if(!res.writableEnded) {
+            controller.abort();
+        }
+    });
 
     try {
         const recipe = await generateStream(
@@ -25,6 +32,7 @@ export const generateRecipeStream = async (req: Request, res: Response) => {
                     );
                 }
             },
+            controller.signal
         );
 
         res.write(
@@ -34,11 +42,14 @@ export const generateRecipeStream = async (req: Request, res: Response) => {
         res.end();
 
     } catch (error) {
+        if (controller.signal.aborted || res.destroyed) {
+            return;
+        }
         const {code, message} = normalizeError(error);
         logger.error(`${message}:, ${code}`);
         if (!res.destroyed && !res.writableEnded) {
             res.write(
-                `event: error\ndata: ${{message, code}}\n\n`,
+                `event: error\ndata: ${JSON.stringify({message, code})}\n\n`,
             );
 
             res.end();

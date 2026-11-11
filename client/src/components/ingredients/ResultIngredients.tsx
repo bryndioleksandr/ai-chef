@@ -1,11 +1,18 @@
 import {AddIngredient} from "./AddIngredient.tsx";
 import {recipeRequestSchema, type Ingredient, type Preferences, type RecipeResponse} from "@ai-chef/shared";
-import {useEffect, useState} from "react";
+import {useEffect, useMemo, useRef, useState} from "react";
 import {IngredientLabel} from "./IngredientLabel.tsx";
-import {Sparkles} from "lucide-react";
+import {Sparkles, Square} from "lucide-react";
 import {ButtonLink} from "../ButtonLink.tsx";
 import {RecipePreferences} from "./RecipePreferences.tsx";
 import {recipeGeneratorApi} from "../../api/recipe-generator.ts";
+import {parse} from "partial-json";
+
+export type DeepPartial<T> = T extends (infer U)[]
+    ? DeepPartial<U>[]
+    : T extends object
+        ? { [K in keyof T]?: DeepPartial<T[K]> }
+        : T;
 
 export const ResultIngredients = () => {
     const [ingredients, setIngredients] = useState<Ingredient[]>([]);
@@ -13,6 +20,8 @@ export const ResultIngredients = () => {
     const [recipe, setRecipe] = useState<RecipeResponse | null>(null);
     const [streamedText, setStreamedText] = useState<string>('');
     const [isGenerating, setIsGenerating] = useState(false);
+    const abortControllerRef = useRef<AbortController | null>(null);
+
 
     const handleAddIngredient = (newIngredient: Ingredient) => {
         setIngredients(prev => [...prev, newIngredient]);
@@ -35,6 +44,8 @@ export const ResultIngredients = () => {
         setIsGenerating(true);
         setStreamedText('');
         setRecipe(null);
+        const controller = new AbortController();
+        abortControllerRef.current = controller;
 
         try {
             const generatedRecipe = await recipeGeneratorApi.generate(
@@ -44,22 +55,51 @@ export const ResultIngredients = () => {
                         setStreamedText(prev => prev + text);
                     },
                 },
+                controller.signal,
             );
 
             setRecipe(generatedRecipe);
 
         } catch (error) {
+            if (controller.signal.aborted) {
+                console.log('Generation cancelled');
+                return;
+            }
             console.error('Recipe generation failed:', error);
 
         } finally {
             setIsGenerating(false);
+            if(abortControllerRef.current === controller)
+            abortControllerRef.current = null;
         }
     };
+
+    const handleCancelGeneration = () => {
+        abortControllerRef.current?.abort();
+    }
+
+    const streamedRecipe = useMemo(() => {
+        if(!streamedText) return null;
+        try {
+            return parse(streamedText) as DeepPartial<RecipeResponse>
+        }
+        catch {
+            return null;
+        }
+    }, [streamedText]);
 
     useEffect(() => {
         console.log('recipe is:', recipe);
         console.log('streamed text:', streamedText);
-    }, [recipe, streamedText])
+        console.log('streamed recipe is:', streamedRecipe);
+    }, [recipe, streamedText, streamedRecipe]);
+
+    useEffect(() => {
+        return () => {
+            abortControllerRef.current?.abort();
+            abortControllerRef.current = null;
+        };
+    }, []);
 
     return (
         <div className="flex flex-col">
@@ -83,8 +123,12 @@ export const ResultIngredients = () => {
                                 />
                             ))}
                         </div>
-                        <ButtonLink buttonText='Generate recipe' icon={<Sparkles/>} iconPosition='right' className='justify-center'
+                        <div className="flex flex-row gap-1 justify-between">
+                        <ButtonLink buttonText='Generate recipe' icon={<Sparkles/>} iconPosition='right' className='justify-center w-full' disabled={isGenerating}
                                     onClick={handleGenerateRecipe}/>
+                            {isGenerating && <ButtonLink buttonText='' icon={<Square/>} className='justify-center'
+                                                         onClick={handleCancelGeneration}/>}
+                        </div>
                     </>
                 )}
             </div>

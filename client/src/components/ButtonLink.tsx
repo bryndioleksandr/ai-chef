@@ -19,7 +19,7 @@ const itemVariants = {
 
 type IconPosition = 'left' | 'right';
 
-interface ButtonProps {
+interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
     buttonText: string;
     buttonLink?: string;
     className?: string;
@@ -34,7 +34,8 @@ export const ButtonLink = ({
                                onClick,
                                icon,
                                iconPosition = 'right',
-                               className = ''
+                               className = '',
+                               disabled = false
                            }: ButtonProps) => {
     const navigate = useNavigate();
 
@@ -51,10 +52,14 @@ export const ButtonLink = ({
 
     return (
         <motion.button
+            disabled={disabled}
             variants={itemVariants}
-            whileHover={{ scale: 1.07, y: -3 }}
-            whileTap={{ scale: 0.95 }}
-            className={`flex items-center gap-1 px-4 py-3 rounded-xl border border-white/20 shadow-xl text-text bg-bg font-medium ${className}`}
+            whileHover={{ y: -3}}
+            whileTap={{scale: 0.95}}
+            className={`flex items-center gap-1 px-4 py-3 rounded-xl border border-white/20 shadow-xl text-text bg-bg font-medium ${className} disabled:bg-neutral-800 
+                       disabled:text-neutral-500 
+                       disabled:cursor-not-allowed 
+                       disabled:opacity-60`}
             onClick={handleClick}
         >
             {icon && iconPosition === 'left' && icon}

@@ -7,7 +7,7 @@ import {logger} from '../utils';
 import {BadGatewayError, ServiceUnavailableError, UnprocessableError} from '../utils/AppError';
 import {buildUserPrompt, SYSTEM_PROMPT} from './recipe-prompt';
 
-const MODEL = 'claude-sonnet-4-6';
+const MODEL = 'claude-sonnet-5-5';
 const MAX_OUTPUT_TOKENS = 4000;
 const REQUEST_TIMEOUT_MS = 60_000;
 
@@ -80,6 +80,7 @@ type OnTextChunk = (text: string) => void;
 export const generateStream = async (
     data: RecipeRequest,
     onText: OnTextChunk,
+    signal?: AbortSignal,
 ): Promise<RecipeResponse> => {
     let stream;
 
@@ -101,6 +102,7 @@ export const generateStream = async (
             },
             {
                 timeout: REQUEST_TIMEOUT_MS,
+                signal
             },
         );
 
