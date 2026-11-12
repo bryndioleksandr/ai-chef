@@ -56,6 +56,18 @@ export const MAX_TIME_OPTIONS: ChipOption<string>[] = MAX_TIME_PRESETS.map(minut
     label: minutes >= 60 && minutes % 60 === 0 ? `${minutes / 60} h` : `${minutes} min`,
 }));
 
+export const EXCLUDED_PRESETS = [
+    'gluten', 'dairy', 'eggs', 'peanuts', 'tree nuts', 'soy', 'fish', 'shellfish', 'pork', 'mushrooms',
+] as const;
+
+export const EXCLUDED_OPTIONS: ChipOption<string>[] =
+    EXCLUDED_PRESETS.map(value => ({value, label: value.charAt(0).toUpperCase() + value.slice(1)}));
+
+export const PANTRY_OPTIONS: ChipOption<'yes' | 'no'>[] = [
+    {value: 'yes', label: 'Yes: salt, pepper, oil, water'},
+    {value: 'no', label: 'No: only what I listed'},
+];
+
 export const SPICE_PRESETS = [
     'paprika', 'smoked paprika', 'cumin', 'coriander', 'turmeric', 'curry powder',
     'oregano', 'basil', 'thyme', 'rosemary', 'dill', 'parsley', 'bay leaf',

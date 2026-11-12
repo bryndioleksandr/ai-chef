@@ -5,6 +5,7 @@ import {Counter} from "../Counter.tsx";
 import {ChipGroup} from "../ChipGroup.tsx";
 import {Chip} from "../Chip.tsx";
 import {SpiceSelector} from "./SpiceSelector.tsx";
+import {ExcludedSelector} from "./ExcludedSelector.tsx";
 import type {Cuisine, Diet, ExtraIngredients, MealType, Preferences} from "@ai-chef/shared";
 import {
     CUISINE_OPTIONS,
@@ -12,6 +13,7 @@ import {
     EXTRA_INGREDIENTS_OPTIONS,
     MAX_TIME_OPTIONS,
     MEAL_TYPE_OPTIONS,
+    PANTRY_OPTIONS,
     labelsOf,
 } from "./preferenceOptions.ts";
 
@@ -48,6 +50,9 @@ export const RecipePreferences = ({value, onChange}: RecipePreferencesProps) => 
     const extraIngredients: ExtraIngredients[] = value.allowExtraIngredients ? [value.allowExtraIngredients] : [];
     const diet: Diet[] = value.diet ? [value.diet] : [];
     const maxTime: string[] = value.maxTimeMinutes ? [String(value.maxTimeMinutes)] : [];
+    const excluded = value.excluded ?? [];
+    const pantry: ('yes' | 'no')[] =
+        value.assumePantryStaples === undefined ? [] : [value.assumePantryStaples ? 'yes' : 'no'];
 
     const summaryParts = [
         `${servings} ${servings === 1 ? 'serving' : 'servings'}`,
@@ -61,6 +66,8 @@ export const RecipePreferences = ({value, onChange}: RecipePreferencesProps) => 
             .filter(group => group.length > 0)
             .map(group => group.join(', ')),
         ...(spices.length > 0 ? [`${spices.length} ${spices.length === 1 ? 'spice' : 'spices'}`] : []),
+        ...(excluded.length > 0 ? [`${excluded.length} excluded`] : []),
+        ...(value.assumePantryStaples === undefined ? [] : [value.assumePantryStaples ? 'Pantry staples' : 'No pantry staples']),
     ];
     const hasPreferences = summaryParts.length > 1;
 
@@ -113,6 +120,13 @@ export const RecipePreferences = ({value, onChange}: RecipePreferencesProps) => 
                             <Section title="Extra ingredients" hint="Can the recipe ask you to buy something?">
                                 <ChipGroup options={EXTRA_INGREDIENTS_OPTIONS} selectedValues={extraIngredients}
                                            onChange={([allowExtraIngredients]) => update({allowExtraIngredients})}/>
+                            </Section>
+                            <Section title="Pantry staples" hint="Can the recipe assume you have them at home?">
+                                <ChipGroup options={PANTRY_OPTIONS} selectedValues={pantry}
+                                           onChange={([choice]) => update({assumePantryStaples: choice === undefined ? undefined : choice === 'yes'})}/>
+                            </Section>
+                            <Section title="Exclude" hint="Ingredients to avoid. Best effort only, always check labels yourself for allergies">
+                                <ExcludedSelector value={excluded} onChange={excluded => update({excluded})}/>
                             </Section>
                             <Section title="Diet">
                                 <ChipGroup options={DIET_OPTIONS} selectedValues={diet}

@@ -1,4 +1,5 @@
 import type {Diet, ExtraIngredients, Ingredient, RecipeRequest} from '@ai-chef/shared';
+import {logger} from "../utils";
 
 const DIET_TEXT: Record<Diet, string> = {
     none: '',
@@ -53,7 +54,7 @@ export const buildUserPrompt = ({ingredients, preferences: p}: RecipeRequest): s
             );
         }
     }
-
+    logger.info('Build prompt: ', lines.join('\n'))
     return lines.join('\n');
 };
 

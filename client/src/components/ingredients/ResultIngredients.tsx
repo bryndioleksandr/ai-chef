@@ -9,6 +9,21 @@ import {recipeGeneratorApi} from "../../api/recipe-generator.ts";
 import {parse} from "partial-json";
 import type {DeepPartial, UnsplashImageResponse} from "@ai-chef/shared";
 import {RecipeResult} from "./RecipeResult.tsx";
+import {
+    CUISINE_OPTIONS, DIET_OPTIONS, MEAL_TYPE_OPTIONS, EXTRA_INGREDIENTS_OPTIONS, labelsOf,
+} from "./preferenceOptions.ts";
+
+const ChosenRow = ({label, values}: { label: string; values: string[] }) => {
+    if (values.length === 0) return null;
+    return (
+        <div className="flex flex-row flex-wrap items-center gap-1 text-sm">
+            <span className="opacity-60">{label}:</span>
+            {values.map(value => (
+                <span key={value} className="px-2 py-0.5 rounded-full border border-neutral">{value}</span>
+            ))}
+        </div>
+    );
+}
 
 export const ResultIngredients = () => {
     const [ingredients, setIngredients] = useState<Ingredient[]>([]);
@@ -68,8 +83,8 @@ export const ResultIngredients = () => {
 
         } finally {
             setIsGenerating(false);
-            if(abortControllerRef.current === controller)
-            abortControllerRef.current = null;
+            if (abortControllerRef.current === controller)
+                abortControllerRef.current = null;
         }
     };
 
@@ -78,11 +93,10 @@ export const ResultIngredients = () => {
     }
 
     const streamedRecipe = useMemo(() => {
-        if(!streamedText) return null;
+        if (!streamedText) return null;
         try {
             return parse(streamedText) as DeepPartial<RecipeResponse>
-        }
-        catch {
+        } catch {
             return null;
         }
     }, [streamedText]);
@@ -102,37 +116,62 @@ export const ResultIngredients = () => {
 
     return (
         <div className="flex flex-col">
-            <div className="flex flex-col gap-2">
-                <span>Add an ingredient</span>
-                <AddIngredient onIngredientAdd={handleAddIngredient}/>
-            </div>
-            <RecipePreferences value={preferences} onChange={setPreferences}/>
-            <div className="flex flex-col gap-2 p-3">
-                {ingredients.length === 0 ? (
-                    <span>No ingredients yet...</span>
-                ) : (
-                    <>
-                        <span>Your ingredients</span>
-                        <div className="flex flex-col gap-2 px-2 py-4 border border-neutral rounded-xl">
-                            {ingredients.map(item => (
-                                <IngredientLabel
-                                    key={item.id}
-                                    {...item}
-                                    onCrossClick={handleRemoveIngredient}
-                                />
-                            ))}
-                        </div>
-                        <div className="flex flex-row gap-1 justify-between">
-                        <ButtonLink buttonText='Generate recipe' icon={<Sparkles/>} iconPosition='right' className='justify-center w-full' disabled={isGenerating}
-                                    onClick={handleGenerateRecipe}/>
-                            {isGenerating && <ButtonLink buttonText='' icon={<Square/>} className='justify-center'
-                                                         onClick={handleCancelGeneration}/>}
-                        </div>
-                    </>
+            {!recipe ? (
+                <>
+                    <div className="flex flex-col gap-2">
+                        <span>Add an ingredient</span>
+                        <AddIngredient onIngredientAdd={handleAddIngredient}/>
+                    </div>
+                    <RecipePreferences value={preferences} onChange={setPreferences}/>
+                    <div className="flex flex-col gap-2 p-3">
+                        {ingredients.length === 0 ? (
+                            <span>No ingredients yet...</span>
+                        ) : (
+                            <>
+                                <span>Your ingredients</span>
+                                <div className="flex flex-col gap-2 px-2 py-4 border border-neutral rounded-xl">
+                                    {ingredients.map(item => (
+                                        <IngredientLabel
+                                            key={item.id}
+                                            {...item}
+                                            onCrossClick={handleRemoveIngredient}
+                                        />
+                                    ))}
+                                </div>
+                                <div className="flex flex-row gap-1 justify-between">
+                                    <ButtonLink buttonText='Generate recipe' icon={<Sparkles/>} iconPosition='right'
+                                                className='justify-center w-full' disabled={isGenerating}
+                                                onClick={handleGenerateRecipe}/>
+                                    {isGenerating && <ButtonLink buttonText='' icon={<Square/>} className='justify-center'
+                                                                 onClick={handleCancelGeneration}/>}
+                                </div>
+                            </>
+                        )}
+                    </div>
+                </>
+            ) :
+                (
+                <div className="flex flex-col gap-2 p-3 border border-neutral rounded-xl">
+                    <ChosenRow label="Ingredients" values={ingredients.map(i => i.name)}/>
+                    <ChosenRow label="Cuisine" values={labelsOf(CUISINE_OPTIONS, preferences.cuisine ?? [])}/>
+                    <ChosenRow label="Meal" values={labelsOf(MEAL_TYPE_OPTIONS, preferences.mealType ?? [])}/>
+                    <ChosenRow label="Diet"
+                               values={preferences.diet && preferences.diet !== 'none'
+                                   ? labelsOf(DIET_OPTIONS, [preferences.diet]) : []}/>
+                    <ChosenRow label="Servings"
+                               values={preferences.servings ? [String(preferences.servings)] : []}/>
+                    <ChosenRow label="Max time"
+                               values={preferences.maxTimeMinutes ? [`${preferences.maxTimeMinutes} min`] : []}/>
+                    <ChosenRow label="Extras"
+                               values={preferences.allowExtraIngredients
+                                   ? labelsOf(EXTRA_INGREDIENTS_OPTIONS, [preferences.allowExtraIngredients]) : []}/>
+                    <ChosenRow label="Excluded" values={preferences.excluded ?? []}/>
+                    <ChosenRow label="Spices" values={preferences.spices ?? []}/>
+                </div>
                 )}
-            </div>
+
             <div className="flex">
-                <RecipeResult recipe={recipe ?? streamedRecipe ?? {}} image={image} isStreaming={isGenerating} />
+                <RecipeResult recipe={recipe ?? streamedRecipe ?? {}} image={image} isStreaming={isGenerating}/>
             </div>
         </div>
     )

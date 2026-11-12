@@ -119,7 +119,7 @@ export const RecipeResult = ({recipe, image, isStreaming}: RecipeResultProps) =>
                         {ingredients.map((ingredient, i) => (
                             <li key={i}
                                 className="flex items-baseline justify-between gap-4 border-b border-white/10 py-2">
-                                <span className="capitalize text-slate-100">{ingredient.name}</span>
+                                <span className="text-slate-100">{ingredient.name[0].toUpperCase()+ingredient.name.slice(1)}</span>
                                 <span className="shrink-0 text-sm tabular-nums text-neutral">
                                     {formatQuantity(ingredient.quantity)}
                                 </span>

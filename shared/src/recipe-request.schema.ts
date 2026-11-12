@@ -14,13 +14,21 @@ export const spiceSchema = z
     .min(1, 'Enter a spice')
     .max(40, 'At most 40 characters');
 
+export const MAX_EXCLUDED = 15;
+export const excludedItemSchema = z
+    .string()
+    .trim()
+    .toLowerCase()
+    .min(1, 'Enter an ingredient')
+    .max(40, 'At most 40 characters');
+
 export const preferencesSchema = z.object({
     servings: z.number().int().min(1).max(12),
     cuisine: z.array(z.enum(CUISINES)).max(CUISINES.length),
     mealType: z.array(z.enum(MEAL_TYPES)).max(MEAL_TYPES.length),
     diet: z.enum(DIETS),
     spices: z.array(spiceSchema).max(MAX_SPICES),
-    excluded: z.array(z.string().trim().min(1).max(40)).max(15),
+    excluded: z.array(excludedItemSchema).max(MAX_EXCLUDED),
     maxTimeMinutes: z.number().int().min(5).max(480).optional(),
     allowExtraIngredients: z.enum(EXTRA_INGREDIENTS),
     assumePantryStaples: z.boolean(),
