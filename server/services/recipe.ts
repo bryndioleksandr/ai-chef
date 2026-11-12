@@ -1,11 +1,12 @@
 import {Anthropic} from '@anthropic-ai/sdk';
 import {zodOutputFormat} from '@anthropic-ai/sdk/helpers/zod';
+import type {RecipeRequest, RecipeResponse, SaveRecipeInput} from '@ai-chef/shared';
 import {recipeResponseSchema} from '@ai-chef/shared';
-import type {RecipeRequest, RecipeResponse} from '@ai-chef/shared';
 import {client} from '../config/anthropic';
 import {logger} from '../utils';
-import {BadGatewayError, ServiceUnavailableError, UnprocessableError} from '../utils/AppError';
+import {BadGatewayError,ServiceUnavailableError, UnprocessableError} from '../utils/AppError';
 import {buildUserPrompt, SYSTEM_PROMPT} from './recipe-prompt';
+import {Recipe} from "../models/recipe";
 
 const MODEL = 'claude-sonnet-5-5';
 const MAX_OUTPUT_TOKENS = 4000;
@@ -141,3 +142,15 @@ export const generateStream = async (
         throw toAppError(err);
     }
 };
+
+export const saveRecipe = async (userId: string, {recipeRequest, recipeResponse, image}: SaveRecipeInput) => {
+    const {id: unsplashId, ...imageRest} = image ?? {};
+    return Recipe.create({
+        userId,
+        recipeRequest,
+        recipeResponse: {
+            ...recipeResponse,
+            image: image ? {...imageRest, unsplashId} : null,
+        },
+    });
+}

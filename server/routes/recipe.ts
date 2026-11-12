@@ -1,11 +1,12 @@
 import { Router } from 'express';
 import { validate } from '../middleware/validate';
 import * as recipeController from '../controllers/recipe';
-import {recipeRequestSchema} from "@ai-chef/shared";
+import {recipeRequestSchema, saveRecipeSchema} from "@ai-chef/shared";
 import {aiDailyLimiter, aiHourLimiter, aiMinuteLimiter} from "../middleware/rate-limit";
+import {validateToken} from "../middleware/auth";
 
 const router = Router();
 
 router.post('/generate', aiMinuteLimiter, aiHourLimiter, aiDailyLimiter,  validate(recipeRequestSchema), recipeController.generateRecipeStream);
-
+router.post('/save', validateToken, validate(saveRecipeSchema), recipeController.save)
 export default router;
