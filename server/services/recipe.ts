@@ -1,11 +1,12 @@
 import {Anthropic} from '@anthropic-ai/sdk';
 import {zodOutputFormat} from '@anthropic-ai/sdk/helpers/zod';
-import type {RecipeRequest, RecipeResponse, SaveRecipeInput} from '@ai-chef/shared';
-import {recipeResponseSchema} from '@ai-chef/shared';
+import type {RecipeRequest, RecipeResponse, SaveRecipeInput, SavedRecipe, SavedRecipeSummary, UnsplashImageResponse} from '@ai-chef/shared';
+import {recipeResponseSchema, unsplashImageResponseSchema} from '@ai-chef/shared';
 import {client} from '../config/anthropic';
 import {logger} from '../utils';
-import {BadGatewayError,ServiceUnavailableError, UnprocessableError} from '../utils/AppError';
+import {BadGatewayError, NotFoundError, ServiceUnavailableError, UnprocessableError} from '../utils/AppError';
 import {buildUserPrompt, SYSTEM_PROMPT} from './recipe-prompt';
+import {isValidObjectId} from "mongoose";
 import {Recipe} from "../models/recipe";
 
 const MODEL = 'claude-sonnet-5-5';
@@ -154,3 +155,56 @@ export const saveRecipe = async (userId: string, {recipeRequest, recipeResponse,
         },
     });
 }
+
+const LIST_LIMIT = 50;
+
+const toUnsplashImage = (image: unknown): UnsplashImageResponse | null => {
+    if (!image || typeof image !== 'object') return null;
+    const {unsplashId, ...rest} = image as Record<string, unknown>;
+    const parsed = unsplashImageResponseSchema.safeParse({id: unsplashId, ...rest});
+    return parsed.success ? parsed.data : null;
+};
+
+export const listRecipes = async (userId: string): Promise<SavedRecipeSummary[]> => {
+    const docs = await Recipe.find({userId})
+        .sort({createdAt: -1})
+        .limit(LIST_LIMIT)
+        .select(
+            'recipeResponse.title recipeResponse.description recipeResponse.difficulty ' +
+            'recipeResponse.servings recipeResponse.prepTimeMinutes recipeResponse.cookTimeMinutes ' +
+            'recipeResponse.nutritionMacrosTotal.calories recipeResponse.image createdAt',
+        )
+        .lean();
+
+    return docs.map(({_id, createdAt, recipeResponse: r}) => {
+        const image = toUnsplashImage(r.image);
+        return {
+            id: _id.toString(),
+            title: r.title,
+            description: r.description,
+            difficulty: r.difficulty,
+            servings: r.servings,
+            prepTimeMinutes: r.prepTimeMinutes,
+            cookTimeMinutes: r.cookTimeMinutes,
+            calories: r.nutritionMacrosTotal?.calories ?? null,
+            image: image
+                ? {url: image.urls.small, alt: image.alt_description, photographer: image.user.name}
+                : null,
+            createdAt: createdAt.toISOString(),
+        };
+    });
+};
+
+export const getRecipe = async (userId: string, id: string): Promise<SavedRecipe> => {
+    if (!isValidObjectId(id)) throw new NotFoundError('Recipe not found', 'NOT_FOUND');
+    const doc = await Recipe.findOne({_id: id, userId}).lean();
+    if (!doc) throw new NotFoundError('Recipe not found', 'NOT_FOUND');
+
+    const {image, ...recipe} = doc.recipeResponse;
+    return {
+        id: doc._id.toString(),
+        createdAt: doc.createdAt.toISOString(),
+        recipe: recipe as RecipeResponse,
+        image: toUnsplashImage(image),
+    };
+};

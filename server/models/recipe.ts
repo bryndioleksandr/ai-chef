@@ -150,5 +150,7 @@ const recipeSchema = new Schema({
     {timestamps: true}
 );
 
+recipeSchema.index({userId: 1, createdAt: -1});
+
 export type IRecipe = InferSchemaType<typeof recipeSchema>;
 export const Recipe = model('Recipe', recipeSchema);

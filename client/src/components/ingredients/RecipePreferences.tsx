@@ -125,15 +125,15 @@ export const RecipePreferences = ({value, onChange}: RecipePreferencesProps) => 
                                 <ChipGroup options={PANTRY_OPTIONS} selectedValues={pantry}
                                            onChange={([choice]) => update({assumePantryStaples: choice === undefined ? undefined : choice === 'yes'})}/>
                             </Section>
-                            <Section title="Exclude" hint="Ingredients to avoid. Best effort only, always check labels yourself for allergies">
-                                <ExcludedSelector value={excluded} onChange={excluded => update({excluded})}/>
-                            </Section>
                             <Section title="Diet">
                                 <ChipGroup options={DIET_OPTIONS} selectedValues={diet}
                                            onChange={([diet]) => update({diet})}/>
                             </Section>
                             <Section title="Spices" hint="What's in your spice rack. Leave empty and we'll assume common ones">
                                 <SpiceSelector value={spices} onChange={spices => update({spices})}/>
+                            </Section>
+                            <Section title="Exclude" hint="Ingredients to avoid. Best effort only, always check labels yourself for allergies">
+                                <ExcludedSelector value={excluded} onChange={excluded => update({excluded})}/>
                             </Section>
                         </div>
                     </motion.div>

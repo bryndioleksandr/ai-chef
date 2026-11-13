@@ -2,7 +2,8 @@ import {AddIngredient} from "./AddIngredient.tsx";
 import {recipeRequestSchema, type Ingredient, type Preferences, type RecipeResponse} from "@ai-chef/shared";
 import {useEffect, useMemo, useRef, useState} from "react";
 import {IngredientLabel} from "./IngredientLabel.tsx";
-import {Sparkles, Square} from "lucide-react";
+import {Bookmark, Check, Loader2, Sparkles, Square} from "lucide-react";
+import {isAxiosError} from "axios";
 import {ButtonLink} from "../ButtonLink.tsx";
 import {RecipePreferences} from "./RecipePreferences.tsx";
 import {recipeGeneratorApi} from "../../api/recipe-generator.ts";
@@ -32,6 +33,8 @@ export const ResultIngredients = () => {
     const [streamedText, setStreamedText] = useState<string>('');
     const [isGenerating, setIsGenerating] = useState(false);
     const [image, setImage] = useState<UnsplashImageResponse | null>(null);
+    const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
+    const [saveError, setSaveError] = useState<string | null>(null);
     const abortControllerRef = useRef<AbortController | null>(null);
 
 
@@ -57,6 +60,8 @@ export const ResultIngredients = () => {
         setStreamedText('');
         setRecipe(null);
         setImage(null);
+        setSaveStatus('idle');
+        setSaveError(null);
         const controller = new AbortController();
         abortControllerRef.current = controller;
 
@@ -85,6 +90,27 @@ export const ResultIngredients = () => {
             setIsGenerating(false);
             if (abortControllerRef.current === controller)
                 abortControllerRef.current = null;
+        }
+    };
+
+    const handleSaveRecipe = async () => {
+        if (!recipe || saveStatus === 'saving' || saveStatus === 'saved') return;
+        setSaveStatus('saving');
+        setSaveError(null);
+        try {
+            await recipeGeneratorApi.save({
+                recipeRequest: {ingredients, preferences},
+                recipeResponse: recipe,
+                image,
+            });
+            setSaveStatus('saved');
+        } catch (error) {
+            setSaveStatus('error');
+            setSaveError(
+                isAxiosError(error) && error.response?.status === 401
+                    ? 'Log in to save recipes'
+                    : 'Could not save the recipe, try again',
+            );
         }
     };
 
@@ -173,6 +199,22 @@ export const ResultIngredients = () => {
             <div className="flex">
                 <RecipeResult recipe={recipe ?? streamedRecipe ?? {}} image={image} isStreaming={isGenerating}/>
             </div>
+
+            {recipe && !isGenerating && (
+                <div className="flex flex-col gap-2 p-3">
+                    <ButtonLink
+                        buttonText={
+                            saveStatus === 'saved' ? 'Saved' : saveStatus === 'saving' ? 'Saving...' : 'Save recipe'
+                        }
+                        icon={saveStatus === 'saved' ? <Check/> : saveStatus === 'saving' ? <Loader2 className="animate-spin"/> : <Bookmark/>}
+                        iconPosition='right'
+                        className='justify-center w-full'
+                        disabled={saveStatus === 'saving' || saveStatus === 'saved'}
+                        onClick={handleSaveRecipe}
+                    />
+                    {saveError && <span role="alert" className="text-sm text-red-400 text-center">{saveError}</span>}
+                </div>
+            )}
         </div>
     )
 }

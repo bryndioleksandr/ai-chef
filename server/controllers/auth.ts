@@ -1,6 +1,6 @@
 import {Request, Response} from 'express';
 import * as authService from '../services/auth';
-import {NotFoundError, UnauthorizedError} from "../utils/AppError";
+import {UnauthorizedError} from "../utils/AppError";
 import jwt from "jsonwebtoken";
 import {env} from "../config/env";
 import {accessTokenSchema, AccessTokenPayload} from "../schemas/token";
@@ -31,7 +31,6 @@ export const login = async (req: Request, res: Response) => {
     res.status(200).json({user});
 };
 
-// req.user is set by the validateToken middleware, so the id comes from the verified cookie
 export const me = async (req: Request, res: Response) => {
     if (!req.user) throw new UnauthorizedError();
     const user = await authService.me(req.user.id);
@@ -45,31 +44,24 @@ export const logout = async (_req: Request, res: Response) => {
 }
 
 export const refreshToken = async (req: Request, res: Response) => {
-    const refreshToken: string = req.cookies.refreshToken;
-    if (!refreshToken) throw new UnauthorizedError();
+    const token: unknown = req.cookies?.refreshToken;
     try {
-        const decoded = jwt.verify(refreshToken, env.REFRESH_TOKEN_SECRET);
+        if (typeof token !== 'string' || !token) throw new UnauthorizedError();
+        const decoded = jwt.verify(token, env.REFRESH_TOKEN_SECRET, {algorithms: ['HS256']});
         const result = accessTokenSchema.safeParse(decoded);
-        if (!result.success) {
-            res.clearCookie('accessToken');
-            res.clearCookie('refreshToken');
-            throw new UnauthorizedError('Refresh token is out of date; please login again');
-        }
-        const user = await User.findById(result.data.id);
-        if (!user) throw new NotFoundError();
-        const payload = {id: user.id, role: user.role, usernameOrEmail: user.username || user.email};
+        if (!result.success) throw new UnauthorizedError();
 
-        const accessToken = createAccessToken(payload);
-        res.clearCookie('accessToken');
-        res.clearCookie('refreshToken');
-        res.cookie('accessToken', accessToken, cookieOptions);
-        res.cookie('refreshToken', refreshToken, {
-            ...cookieOptions,
-            maxAge: 7 * 24 * 60 * 60 * 1000
+        const user = await authService.me(result.data.id);
+        const accessToken = createAccessToken({
+            id: user.id,
+            role: user.role,
+            usernameOrEmail: user.username || user.email,
         });
+        res.cookie('accessToken', accessToken, cookieOptions);
+        res.status(200).json({user});
     } catch {
-        throw new UnauthorizedError();
+        res.clearCookie('accessToken', cookieOptions);
+        res.clearCookie('refreshToken', cookieOptions);
+        throw new UnauthorizedError('Session expired, please login again');
     }
-
-
-}
+};

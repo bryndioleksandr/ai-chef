@@ -1,6 +1,6 @@
 import {
     type RecipeRequest,
-    type RecipeResponse,
+    type RecipeResponse, type SaveRecipeInput,
     type UnsplashImageResponse,
     unsplashImageResponseSchema
 } from "@ai-chef/shared";
@@ -8,6 +8,7 @@ import  {recipeResponseSchema} from "@ai-chef/shared";
 import {createParser} from "eventsource-parser";
 import {serverErrorSchema} from "../helpers/errors.ts";
 import {z} from "zod";
+import {api} from "./client.ts";
 
 const streamErrorSchema = z.object({message: z.string(), code: z.string()});
 const streamTextSchema = z.object({text: z.string()});
@@ -111,4 +112,8 @@ export const recipeGeneratorApi = {
 
         return finalRecipe;
     },
+    save: async(data: SaveRecipeInput) => {
+        const res = await api.post<{id: string, createdAt: string}>('/recipe/save', data);
+        return res.data;
+    }
 };

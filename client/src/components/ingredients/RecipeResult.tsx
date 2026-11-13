@@ -2,6 +2,7 @@ import type {ReactNode} from "react";
 import {ChefHat, Clock, Flame, Info, Users} from "lucide-react";
 import type {DeepPartial, RecipeResponse, UnsplashImageResponse} from "@ai-chef/shared";
 import {Skeleton} from "../Skeleton.tsx";
+import {capitalize} from "./preferenceOptions.ts";
 
 type PartialRecipe = DeepPartial<RecipeResponse>;
 
@@ -119,7 +120,7 @@ export const RecipeResult = ({recipe, image, isStreaming}: RecipeResultProps) =>
                         {ingredients.map((ingredient, i) => (
                             <li key={i}
                                 className="flex items-baseline justify-between gap-4 border-b border-white/10 py-2">
-                                <span className="text-slate-100">{ingredient.name[0].toUpperCase()+ingredient.name.slice(1)}</span>
+                                <span className="text-slate-100">{capitalize(ingredient.name ?? '')}</span>
                                 <span className="shrink-0 text-sm tabular-nums text-neutral">
                                     {formatQuantity(ingredient.quantity)}
                                 </span>
