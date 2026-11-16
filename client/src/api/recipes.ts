@@ -1,4 +1,8 @@
-import {savedRecipeListSchema, savedRecipeSchema} from "@ai-chef/shared";
+import {
+    savedRecipeListSchema,
+    savedRecipeSchema,
+    filterOptionsListSchema
+} from "@ai-chef/shared";
 import {api} from "./client.ts";
 
 export const recipesApi = {
@@ -9,5 +13,9 @@ export const recipesApi = {
     get: async (id: string, signal?: AbortSignal) => {
         const res = await api.get(`/recipe/${encodeURIComponent(id)}`, {signal});
         return savedRecipeSchema.parse(res.data);
+    },
+    getRecipesPreferences: async (signal?: AbortSignal) => {
+        const res = await api.get('/recipe/all-preferences', {signal});
+        return filterOptionsListSchema.parse(res.data).recipePreferences;
     },
 };

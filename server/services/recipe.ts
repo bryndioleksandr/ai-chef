@@ -1,6 +1,9 @@
 import {Anthropic} from '@anthropic-ai/sdk';
 import {zodOutputFormat} from '@anthropic-ai/sdk/helpers/zod';
-import type {RecipeRequest, RecipeResponse, SaveRecipeInput, SavedRecipe, SavedRecipeSummary, UnsplashImageResponse} from '@ai-chef/shared';
+import type {
+    RecipeRequest, RecipeResponse, SaveRecipeInput, SavedRecipe, SavedRecipeSummary, UnsplashImageResponse, Preferences,
+    FilterOptions
+} from '@ai-chef/shared';
 import {recipeResponseSchema, unsplashImageResponseSchema} from '@ai-chef/shared';
 import {client} from '../config/anthropic';
 import {logger} from '../utils';
@@ -208,3 +211,33 @@ export const getRecipe = async (userId: string, id: string): Promise<SavedRecipe
         image: toUnsplashImage(image),
     };
 };
+
+//need to return:
+// from recipeResponse: nutritionMacrosTotal, servings, prepTime, cookTime, difficulty,
+// from recipeRequest: all
+export const getRecipesPreferences = async (userId: string): Promise<FilterOptions[]> => {
+    const docs = await Recipe.find({userId})
+        .sort({createdAt: -1})
+        .select(
+            'recipeResponse.nutritionMacrosTotal recipeResponse.servings recipeResponse.difficulty ' +
+            'recipeResponse.prepTimeMinutes recipeResponse.cookTimeMinutes ' +
+            'recipeRequest.preferences createdAt',
+        )
+        .lean();
+
+    return docs.map(({recipeRequest: req, recipeResponse:res}) => {
+        return {
+            preferences: (req.preferences ?? undefined) as FilterOptions['preferences'],
+            responseOptions: {
+                difficulty: res.difficulty,
+                servings: res.servings,
+                prepTimeMinutes: res.prepTimeMinutes,
+                cookTimeMinutes: res.cookTimeMinutes,
+                nutritionMacrosTotal: res.nutritionMacrosTotal,
+            }
+        }
+    })
+};
+
+
+// now need to collect all the options from array of preferences and accumulate it in one object to list in filter

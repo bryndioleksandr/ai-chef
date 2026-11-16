@@ -1,5 +1,5 @@
 import {useCallback, useEffect, useState} from "react";
-import type {SavedRecipeSummary} from "@ai-chef/shared";
+import type {FilterOptions, SavedRecipeSummary} from "@ai-chef/shared";
 import {recipesApi} from "../api/recipes.ts";
 import {parseApiError} from "../helpers/errors.ts";
 import {useSelector} from "../store/store.ts";
@@ -7,6 +7,8 @@ import {NotLoggedIn} from "../components/NotLoggedIn.tsx";
 import {Spinner} from "../components/Spinner.tsx";
 import {ButtonLink} from "../components/ButtonLink.tsx";
 import {RecipePreview} from "../components/recipes/RecipePreview.tsx";
+import {accumulateFilterOptions} from "../helpers/accumulateObject.ts";
+// import {FilterSidebar} from "../components/FilterSidebar.tsx";
 
 type State =
     | {status: 'loading'}
@@ -17,11 +19,17 @@ export const SavedRecipes = () => {
     const user = useSelector(state => state.user.user);
     const [state, setState] = useState<State>({status: 'loading'});
     const [attempt, setAttempt] = useState(0);
+    const [tempRes, setTempRes] = useState<FilterOptions>(null)
 
     const retry = useCallback(() => {
         setState({status: 'loading'});
         setAttempt(n => n + 1);
     }, []);
+
+    useEffect(() => {
+        recipesApi.getRecipesPreferences()
+            .then((res) => console.log("Filter options are:\n", accumulateFilterOptions(res)));
+    }, [])
 
     useEffect(() => {
         if (!user) return;
@@ -51,6 +59,7 @@ export const SavedRecipes = () => {
 
     return (
         <div className="flex flex-col gap-6">
+            {/*<FilterSidebar filterOptions={} />*/}
             <h1 className="text-2xl font-bold">My recipes</h1>
 
             {state.recipes.length === 0 ? (

@@ -6,8 +6,9 @@ import {ChipGroup} from "../ChipGroup.tsx";
 import {Chip} from "../Chip.tsx";
 import {SpiceSelector} from "./SpiceSelector.tsx";
 import {ExcludedSelector} from "./ExcludedSelector.tsx";
-import type {Cuisine, Diet, ExtraIngredients, MealType, Preferences} from "@ai-chef/shared";
+import type {Ambition, Cuisine, Diet, ExtraIngredients, MealType, Preferences} from "@ai-chef/shared";
 import {
+    AMBITION_OPTIONS,
     CUISINE_OPTIONS,
     DIET_OPTIONS,
     EXTRA_INGREDIENTS_OPTIONS,
@@ -48,6 +49,7 @@ export const RecipePreferences = ({value, onChange}: RecipePreferencesProps) => 
     const mealTypes: MealType[] = value.mealType ?? [];
     const spices = value.spices ?? [];
     const extraIngredients: ExtraIngredients[] = value.allowExtraIngredients ? [value.allowExtraIngredients] : [];
+    const ambition: Ambition[] = value.ambition ? [value.ambition] : [];
     const diet: Diet[] = value.diet ? [value.diet] : [];
     const maxTime: string[] = value.maxTimeMinutes ? [String(value.maxTimeMinutes)] : [];
     const excluded = value.excluded ?? [];
@@ -60,6 +62,7 @@ export const RecipePreferences = ({value, onChange}: RecipePreferencesProps) => 
         ...[
             labelsOf(CUISINE_OPTIONS, selectedCuisines),
             labelsOf(MEAL_TYPE_OPTIONS, mealTypes),
+            labelsOf(AMBITION_OPTIONS, ambition),
             labelsOf(EXTRA_INGREDIENTS_OPTIONS, extraIngredients),
             labelsOf(DIET_OPTIONS, diet),
         ]
@@ -116,6 +119,10 @@ export const RecipePreferences = ({value, onChange}: RecipePreferencesProps) => 
                             <Section title="Meal type">
                                 <ChipGroup options={MEAL_TYPE_OPTIONS} selectedValues={mealTypes} manyOptions
                                            onChange={mealType => update({mealType})}/>
+                            </Section>
+                            <Section title="Effort" hint="How adventurous are you feeling tonight? Leave empty and we'll choose for you">
+                                <ChipGroup options={AMBITION_OPTIONS} selectedValues={ambition}
+                                           onChange={([ambition]) => update({ambition})}/>
                             </Section>
                             <Section title="Extra ingredients" hint="Can the recipe ask you to buy something?">
                                 <ChipGroup options={EXTRA_INGREDIENTS_OPTIONS} selectedValues={extraIngredients}

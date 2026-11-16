@@ -10,6 +10,7 @@ const router = Router();
 router.post('/generate', aiMinuteLimiter, aiHourLimiter, aiDailyLimiter,  validate(recipeRequestSchema), recipeController.generateRecipeStream);
 router.post('/save', validateToken, validate(saveRecipeSchema), recipeController.save)
 router.get('/', validateToken, recipeController.list);
+router.get('/all-preferences', validateToken, recipeController.getAllPreferences);
 router.get('/:id', validateToken, recipeController.getOne);
 
 export default router;

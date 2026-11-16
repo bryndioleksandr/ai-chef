@@ -1,7 +1,7 @@
 import {Request, Response} from 'express';
 import type {RecipeRequest, SaveRecipeInput} from '@ai-chef/shared';
 import * as recipeService from '../services/recipe';
-import {generateStream, saveRecipe, listRecipes, getRecipe} from "../services/recipe";
+import {generateStream, saveRecipe, listRecipes, getRecipe, getRecipesPreferences} from "../services/recipe";
 import {logger, normalizeError} from "../utils";
 import {searchRecipeImage} from "../services/unsplash";
 
@@ -96,4 +96,9 @@ export const list = async (req: Request, res: Response) => {
 export const getOne = async (req: Request, res: Response) => {
     const recipe = await getRecipe(req.user!.id, req.params.id as string);
     res.status(200).json(recipe);
+}
+
+export const getAllPreferences = async (req: Request, res: Response) => {
+    const recipePreferences = await getRecipesPreferences(req.user!.id);
+    res.status(200).json({recipePreferences})
 }

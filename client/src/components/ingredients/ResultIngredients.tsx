@@ -11,7 +11,7 @@ import {parse} from "partial-json";
 import type {DeepPartial, UnsplashImageResponse} from "@ai-chef/shared";
 import {RecipeResult} from "./RecipeResult.tsx";
 import {
-    CUISINE_OPTIONS, DIET_OPTIONS, MEAL_TYPE_OPTIONS, EXTRA_INGREDIENTS_OPTIONS, labelsOf,
+    AMBITION_OPTIONS, CUISINE_OPTIONS, DIET_OPTIONS, MEAL_TYPE_OPTIONS, EXTRA_INGREDIENTS_OPTIONS, labelsOf,
 } from "./preferenceOptions.ts";
 
 const ChosenRow = ({label, values}: { label: string; values: string[] }) => {
@@ -188,6 +188,8 @@ export const ResultIngredients = () => {
                                values={preferences.servings ? [String(preferences.servings)] : []}/>
                     <ChosenRow label="Max time"
                                values={preferences.maxTimeMinutes ? [`${preferences.maxTimeMinutes} min`] : []}/>
+                    <ChosenRow label="Effort"
+                               values={preferences.ambition ? labelsOf(AMBITION_OPTIONS, [preferences.ambition]) : []}/>
                     <ChosenRow label="Extras"
                                values={preferences.allowExtraIngredients
                                    ? labelsOf(EXTRA_INGREDIENTS_OPTIONS, [preferences.allowExtraIngredients]) : []}/>

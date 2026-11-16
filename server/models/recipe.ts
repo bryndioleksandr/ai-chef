@@ -5,6 +5,7 @@ import {
     DIETS,
     MEAL_TYPES,
     EXTRA_INGREDIENTS,
+    AMBITIONS,
     MAX_SPICES,
     MAX_EXCLUDED, COOKING_DIFFICULTIES
 } from "@ai-chef/shared";
@@ -59,6 +60,7 @@ const preferencesSchema = new Schema({
     spices: {type: [String], maxLength: MAX_SPICES},
     excluded: {type: [String], maxLength: MAX_EXCLUDED},
     maxTimeMinutes: {type: Number, min: 5, max: 480},
+    ambition: {type: String, enum: AMBITIONS},
     allowExtraIngredients: {type: String, enum: EXTRA_INGREDIENTS},
     assumePantryStaples: {type: Boolean},
 }, {_id: false});

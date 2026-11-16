@@ -16,7 +16,11 @@ const nutritionMacrosSchema = z.object({
     fiberG: z.number().nonnegative().optional().describe('Estimated grams of fiber for the whole recipe, if known'),
 })
 
-const recipeIngredientSchema = ingredientSchema.omit({id: true, mustUse: true});
+const recipeIngredientSchema = ingredientSchema.omit({id: true, mustUse: true}).extend({
+    name: ingredientSchema.shape.name.describe(
+        'Just the ingredient name, max 60 characters, e.g. "Garlic cloves" or "Extra virgin olive oil". No amounts, no splits between steps, no parentheses or prep notes',
+    ),
+});
 
 export const recipeResponseSchema = z.object({
     imageSearchQuery: z.string().min(1).max(30).optional().describe('Short English search query for finding photo via unsplash of the finished dish'),

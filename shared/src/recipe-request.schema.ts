@@ -5,6 +5,7 @@ export const CUISINES = ['italian', 'asian', 'mexican', 'mediterranean', 'americ
 export const DIETS = ['none', 'vegetarian', 'vegan', 'pescatarian', 'keto', 'gym_lean_bulk', 'gym_bulk', 'gym_cutting'] as const;
 export const MEAL_TYPES = ['breakfast', 'lunch', 'dinner', 'snack', 'dessert'] as const;
 export const EXTRA_INGREDIENTS = ['none', 'few', 'any'] as const;
+export const AMBITIONS = ['simple', 'moderate', 'ambitious'] as const;
 
 export const MAX_SPICES = 30;
 export const spiceSchema = z
@@ -30,9 +31,14 @@ export const preferencesSchema = z.object({
     spices: z.array(spiceSchema).max(MAX_SPICES),
     excluded: z.array(excludedItemSchema).max(MAX_EXCLUDED),
     maxTimeMinutes: z.number().int().min(5).max(480).optional(),
+    ambition: z.enum(AMBITIONS),
     allowExtraIngredients: z.enum(EXTRA_INGREDIENTS),
     assumePantryStaples: z.boolean(),
 });
+
+// export const preferencesListSchema = z.object({
+//     preferencesList: z.array(preferencesSchema),
+// });
 
 export const recipeRequestSchema = z.object({
     ingredients: z.array(ingredientSchema).min(1, 'Add at least one ingredient').max(30),
@@ -43,6 +49,7 @@ export type Cuisine = (typeof CUISINES)[number];
 export type Diet = (typeof DIETS)[number];
 export type MealType = (typeof MEAL_TYPES)[number];
 export type ExtraIngredients = (typeof EXTRA_INGREDIENTS)[number];
+export type Ambition = (typeof AMBITIONS)[number];
 
 export type Preferences = z.infer<typeof preferencesSchema>;
 export type RecipeRequest = z.infer<typeof recipeRequestSchema>;

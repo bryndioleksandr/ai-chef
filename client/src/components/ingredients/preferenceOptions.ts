@@ -1,6 +1,6 @@
 import {
-    CUISINES, DIETS, MEAL_TYPES, EXTRA_INGREDIENTS,
-    type Cuisine, type Diet, type MealType, type ExtraIngredients,
+    CUISINES, DIETS, MEAL_TYPES, EXTRA_INGREDIENTS, AMBITIONS,
+    type Cuisine, type Diet, type MealType, type ExtraIngredients, type Ambition,
 } from "@ai-chef/shared";
 import type {ChipOption} from "../ChipGroup.tsx";
 
@@ -40,12 +40,19 @@ const EXTRA_INGREDIENTS_LABELS: Record<ExtraIngredients, string> = {
     any: 'Any ingredients',
 };
 
+const AMBITION_LABELS: Record<Ambition, string> = {
+    simple: 'Quick & simple',
+    moderate: 'Some technique',
+    ambitious: 'Challenge me',
+};
+
 const toOptions = <T extends string>(values: readonly T[], labels: Record<T, string>): ChipOption<T>[] =>
     values.map(value => ({value, label: labels[value]}));
 
 export const CUISINE_OPTIONS = toOptions(CUISINES, CUISINE_LABELS);
 export const DIET_OPTIONS = toOptions(DIETS, DIET_LABELS);
 export const MEAL_TYPE_OPTIONS = toOptions(MEAL_TYPES, MEAL_TYPE_LABELS);
+export const AMBITION_OPTIONS = toOptions(AMBITIONS, AMBITION_LABELS);
 export const EXTRA_INGREDIENTS_OPTIONS = toOptions(EXTRA_INGREDIENTS, EXTRA_INGREDIENTS_LABELS);
 
 
