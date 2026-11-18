@@ -6,3 +6,4 @@ export * from './save-recipe.schema';
 export * from './saved-recipe.schema';
 export * from './types';
 export * from './unsplash-image.schema';
+export * from './filters.schema';

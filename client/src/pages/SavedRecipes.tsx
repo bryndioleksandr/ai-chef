@@ -1,5 +1,5 @@
 import {useCallback, useEffect, useState} from "react";
-import type {FilterOptions, SavedRecipeSummary} from "@ai-chef/shared";
+import type {SavedRecipeSummary} from "@ai-chef/shared";
 import {recipesApi} from "../api/recipes.ts";
 import {parseApiError} from "../helpers/errors.ts";
 import {useSelector} from "../store/store.ts";
@@ -8,7 +8,9 @@ import {Spinner} from "../components/Spinner.tsx";
 import {ButtonLink} from "../components/ButtonLink.tsx";
 import {RecipePreview} from "../components/recipes/RecipePreview.tsx";
 import {accumulateFilterOptions} from "../helpers/accumulateObject.ts";
-// import {FilterSidebar} from "../components/FilterSidebar.tsx";
+import {EMPTY_SELECTED, FilterSidebar, type Selected} from "../components/FilterSidebar.tsx";
+import type {AccumulatedFilterOptions} from "@ai-chef/shared";
+
 
 type State =
     | {status: 'loading'}
@@ -19,7 +21,8 @@ export const SavedRecipes = () => {
     const user = useSelector(state => state.user.user);
     const [state, setState] = useState<State>({status: 'loading'});
     const [attempt, setAttempt] = useState(0);
-    const [tempRes, setTempRes] = useState<FilterOptions>(null)
+    const [accumulatedOptions, setAccumulatedOptions] = useState<AccumulatedFilterOptions | null>(null)
+    const [selected, setSelected] = useState<Selected>(EMPTY_SELECTED);
 
     const retry = useCallback(() => {
         setState({status: 'loading'});
@@ -28,7 +31,7 @@ export const SavedRecipes = () => {
 
     useEffect(() => {
         recipesApi.getRecipesPreferences()
-            .then((res) => console.log("Filter options are:\n", accumulateFilterOptions(res)));
+            .then((res) => setAccumulatedOptions(accumulateFilterOptions(res)));
     }, [])
 
     useEffect(() => {
@@ -59,7 +62,7 @@ export const SavedRecipes = () => {
 
     return (
         <div className="flex flex-col gap-6">
-            {/*<FilterSidebar filterOptions={} />*/}
+            <FilterSidebar filterOptions={accumulatedOptions} selected={selected} onChange={setSelected} />
             <h1 className="text-2xl font-bold">My recipes</h1>
 
             {state.recipes.length === 0 ? (

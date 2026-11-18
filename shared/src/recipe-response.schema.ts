@@ -36,4 +36,5 @@ export const recipeResponseSchema = z.object({
     safety: z.string().optional().describe('Brief best-effort note on common allergens present. Never claim the dish is allergen-free or medically safe')
 })
 
+export type CookingDifficulty = (typeof COOKING_DIFFICULTIES)[number];
 export type RecipeResponse = z.infer<typeof recipeResponseSchema>;

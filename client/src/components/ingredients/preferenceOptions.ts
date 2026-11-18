@@ -4,7 +4,7 @@ import {
 } from "@ai-chef/shared";
 import type {ChipOption} from "../ChipGroup.tsx";
 
-const CUISINE_LABELS: Record<Cuisine, string> = {
+export const CUISINE_LABELS: Record<Cuisine, string> = {
     italian: 'Italian',
     asian: 'Asian',
     mexican: 'Mexican',
@@ -15,7 +15,7 @@ const CUISINE_LABELS: Record<Cuisine, string> = {
     ukrainian: 'Ukrainian',
 };
 
-const DIET_LABELS: Record<Diet, string> = {
+export const DIET_LABELS: Record<Diet, string> = {
     none: 'No specific diet',
     vegetarian: 'Vegetarian',
     vegan: 'Vegan',
@@ -26,7 +26,7 @@ const DIET_LABELS: Record<Diet, string> = {
     gym_cutting: 'Cutting',
 };
 
-const MEAL_TYPE_LABELS: Record<MealType, string> = {
+export const MEAL_TYPE_LABELS: Record<MealType, string> = {
     breakfast: 'Breakfast',
     lunch: 'Lunch',
     dinner: 'Dinner',
@@ -34,13 +34,13 @@ const MEAL_TYPE_LABELS: Record<MealType, string> = {
     dessert: 'Dessert',
 };
 
-const EXTRA_INGREDIENTS_LABELS: Record<ExtraIngredients, string> = {
+export const EXTRA_INGREDIENTS_LABELS: Record<ExtraIngredients, string> = {
     none: 'Only my ingredients',
     few: 'A few extra ingredients',
     any: 'Any ingredients',
 };
 
-const AMBITION_LABELS: Record<Ambition, string> = {
+export const AMBITION_LABELS: Record<Ambition, string> = {
     simple: 'Quick & simple',
     moderate: 'Some technique',
     ambitious: 'Challenge me',
