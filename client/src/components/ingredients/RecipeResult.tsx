@@ -1,8 +1,9 @@
-import type {ReactNode} from "react";
+import {type ReactNode, useState} from "react";
 import {ChefHat, Clock, Flame, Info, Users} from "lucide-react";
-import type {DeepPartial, RecipeResponse, UnsplashImageResponse} from "@ai-chef/shared";
+import type {DeepPartial, Nutritions, RecipeResponse, UnsplashImageResponse} from "@ai-chef/shared";
 import {Skeleton} from "../Skeleton.tsx";
 import {capitalize} from "./preferenceOptions.ts";
+import {NutritionsShow} from "./NutritionsShow.tsx";
 
 type PartialRecipe = DeepPartial<RecipeResponse>;
 
@@ -28,11 +29,30 @@ const formatQuantity = (quantity: NonNullable<PartialRecipe['ingredients']>[numb
     }
 };
 
+// TODO: add '100g' once the LLM returns totalWeightG (no dish weight in the response yet)
+export type NutritionSwitcher = 'total' | 'serving';
+
+const NUTRITION_TITLES: Record<NutritionSwitcher, string> = {total: 'whole recipe', serving: 'per serving'};
+
+type PartialNutrition = DeepPartial<Nutritions>;
+
+const toDisplayNutrition = (total: PartialNutrition, servings: number, mode: NutritionSwitcher): PartialNutrition => {
+    if (mode === 'total') return total;
+    const perServing = (v?: number) => (v === undefined ? undefined : Math.round((v / servings) * 10) / 10);
+    return {
+        calories: perServing(total.calories),
+        proteinG: perServing(total.proteinG),
+        carbsG: perServing(total.carbsG),
+        fatG: perServing(total.fatG),
+        fiberG: perServing(total.fiberG),
+    };
+};
+
 const SectionTitle = ({children}: { children: ReactNode }) => (
     <h3 className="text-sm font-semibold uppercase tracking-wide text-neutral">{children}</h3>
 );
-
 export const RecipeResult = ({recipe, image, isStreaming}: RecipeResultProps) => {
+    const [nutritionMode, setNutritionMode] = useState<NutritionSwitcher>('total');
     if (!isStreaming && Object.keys(recipe).length === 0) return null;
 
     const {
@@ -44,17 +64,29 @@ export const RecipeResult = ({recipe, image, isStreaming}: RecipeResultProps) =>
 
     const meta = [
         {label: 'Servings', icon: <Users size={16}/>, value: servings},
-        {label: 'Prep', icon: <Clock size={16}/>, value: prepTimeMinutes !== undefined ? `${prepTimeMinutes} min` : undefined},
-        {label: 'Cook', icon: <Flame size={16}/>, value: cookTimeMinutes !== undefined ? `${cookTimeMinutes} min` : undefined},
+        {
+            label: 'Prep',
+            icon: <Clock size={16}/>,
+            value: prepTimeMinutes !== undefined ? `${prepTimeMinutes} min` : undefined
+        },
+        {
+            label: 'Cook',
+            icon: <Flame size={16}/>,
+            value: cookTimeMinutes !== undefined ? `${cookTimeMinutes} min` : undefined
+        },
         {label: 'Difficulty', icon: <ChefHat size={16}/>, value: difficulty},
     ];
 
-    const macros = nutritionMacrosTotal && !isStreaming
+    const nutrition = nutritionMacrosTotal && servings
+        ? toDisplayNutrition(nutritionMacrosTotal, servings, nutritionMode)
+        : null;
+
+    const macros = nutrition && !isStreaming
         ? [
-            {label: 'Protein', value: nutritionMacrosTotal.proteinG},
-            {label: 'Carbs', value: nutritionMacrosTotal.carbsG},
-            {label: 'Fat', value: nutritionMacrosTotal.fatG},
-            {label: 'Fiber', value: nutritionMacrosTotal.fiberG},
+            {label: 'Protein', value: nutrition.proteinG},
+            {label: 'Carbs', value: nutrition.carbsG},
+            {label: 'Fat', value: nutrition.fatG},
+            {label: 'Fiber', value: nutrition.fiberG},
         ].filter(m => m.value !== undefined)
         : null;
 
@@ -171,15 +203,18 @@ export const RecipeResult = ({recipe, image, isStreaming}: RecipeResultProps) =>
             </section>
 
             <section className="flex flex-col gap-3">
-                <SectionTitle>Nutrition (whole recipe)</SectionTitle>
-                {macros && nutritionMacrosTotal ? (
+                <div className="flex justify-between items-end">
+                    <SectionTitle>Nutrition ({NUTRITION_TITLES[nutritionMode]})</SectionTitle>
+                    <NutritionsShow value={nutritionMode} onChange={setNutritionMode}/>
+                </div>
+                {macros && nutrition ? (
                     <>
                         <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
                             <div
                                 className="col-span-2 flex flex-col gap-1 rounded-lg border border-text/40 bg-text/10 px-3 py-2 sm:col-span-1">
                                 <span className="text-xs uppercase tracking-wide text-neutral">Calories</span>
                                 <span className="text-lg font-bold text-text">
-                                    {nutritionMacrosTotal.calories} <span
+                                    {nutrition.calories} <span
                                     className="text-sm font-medium">kcal</span>
                                 </span>
                             </div>
