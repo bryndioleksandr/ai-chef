@@ -3,7 +3,7 @@ import {ChefHat, Clock, Flame, Info, Users} from "lucide-react";
 import type {DeepPartial, Nutritions, RecipeResponse, UnsplashImageResponse} from "@ai-chef/shared";
 import {Skeleton} from "../Skeleton.tsx";
 import {capitalize} from "./preferenceOptions.ts";
-import {NutritionsShow} from "./NutritionsShow.tsx";
+import {NutritionsShow, type NutritionSwitcher} from "./NutritionsShow.tsx";
 
 type PartialRecipe = DeepPartial<RecipeResponse>;
 
@@ -29,22 +29,28 @@ const formatQuantity = (quantity: NonNullable<PartialRecipe['ingredients']>[numb
     }
 };
 
-// TODO: add '100g' once the LLM returns totalWeightG (no dish weight in the response yet)
-export type NutritionSwitcher = 'total' | 'serving';
-
-const NUTRITION_TITLES: Record<NutritionSwitcher, string> = {total: 'whole recipe', serving: 'per serving'};
+const NUTRITION_TITLES: Record<NutritionSwitcher, string> = {total: 'whole recipe', serving: 'per serving', '100g': 'per 100 g'};
 
 type PartialNutrition = DeepPartial<Nutritions>;
 
-const toDisplayNutrition = (total: PartialNutrition, servings: number, mode: NutritionSwitcher): PartialNutrition => {
+const toDisplayNutrition = (
+    total: PartialNutrition,
+    servings: number,
+    totalWeightG: number | undefined,
+    mode: NutritionSwitcher,
+): PartialNutrition => {
     if (mode === 'total') return total;
-    const perServing = (v?: number) => (v === undefined ? undefined : Math.round((v / servings) * 10) / 10);
+
+    const factor = mode === 'serving' ? 1 / servings : totalWeightG ? 100 / totalWeightG : null;
+    if (factor === null) return total;
+
+    const scale = (v?: number) => (v === undefined ? undefined : Math.round(v * factor * 10) / 10);
     return {
-        calories: perServing(total.calories),
-        proteinG: perServing(total.proteinG),
-        carbsG: perServing(total.carbsG),
-        fatG: perServing(total.fatG),
-        fiberG: perServing(total.fiberG),
+        calories: scale(total.calories),
+        proteinG: scale(total.proteinG),
+        carbsG: scale(total.carbsG),
+        fatG: scale(total.fatG),
+        fiberG: scale(total.fiberG),
     };
 };
 
@@ -57,7 +63,7 @@ export const RecipeResult = ({recipe, image, isStreaming}: RecipeResultProps) =>
 
     const {
         title, description, servings, prepTimeMinutes, cookTimeMinutes,
-        difficulty, ingredients, steps, nutritionMacrosTotal, safety,
+        difficulty, ingredients, steps, nutritionMacrosTotal, totalWeightG, safety,
     } = recipe;
 
     const placeholder = (className: string) => (isStreaming ? <Skeleton className={className}/> : null);
@@ -78,7 +84,7 @@ export const RecipeResult = ({recipe, image, isStreaming}: RecipeResultProps) =>
     ];
 
     const nutrition = nutritionMacrosTotal && servings
-        ? toDisplayNutrition(nutritionMacrosTotal, servings, nutritionMode)
+        ? toDisplayNutrition(nutritionMacrosTotal, servings, totalWeightG, nutritionMode)
         : null;
 
     const macros = nutrition && !isStreaming
@@ -205,7 +211,7 @@ export const RecipeResult = ({recipe, image, isStreaming}: RecipeResultProps) =>
             <section className="flex flex-col gap-3">
                 <div className="flex justify-between items-end">
                     <SectionTitle>Nutrition ({NUTRITION_TITLES[nutritionMode]})</SectionTitle>
-                    <NutritionsShow value={nutritionMode} onChange={setNutritionMode}/>
+                    {recipe && <NutritionsShow value={nutritionMode} onChange={setNutritionMode} has100g={totalWeightG !== undefined}/>}
                 </div>
                 {macros && nutrition ? (
                     <>

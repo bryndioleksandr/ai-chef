@@ -1,17 +1,26 @@
 import {FormSelect} from "../FormSelect.tsx";
-import type {NutritionSwitcher} from "./RecipeResult.tsx";
+
+export type NutritionSwitcher = '100g' | 'total' | 'serving';
 
 interface NutritionsShowProps {
     value: NutritionSwitcher;
     onChange: (value: NutritionSwitcher) => void;
-    error?: string;
+    has100g: boolean;
 }
 
-export const NutritionsShow = ({value, onChange}:NutritionsShowProps) => {
+export const NutritionsShow = ({value, onChange, has100g}: NutritionsShowProps) => {
+    const options = [
+        {label: 'Total', value: 'total'},
+        {label: 'Per serving', value: 'serving'},
+        ...(has100g ? [{label: 'Per 100g', value: '100g'}] : []),
+    ];
+
     return (
-        <FormSelect label={'show'} options={[{label: 'Total', value: 'total'}, {label: 'Per serving', value: 'serving'}]}
-                    value={value}
-                    onChange={e => onChange(e.target.value as NutritionSwitcher)}
+        <FormSelect
+            label="Show Mode"
+            options={options}
+            value={value}
+            onChange={e => onChange(e.target.value as NutritionSwitcher)}
         />
-    )
-}
+    );
+};

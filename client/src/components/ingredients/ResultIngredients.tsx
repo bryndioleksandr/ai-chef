@@ -177,7 +177,7 @@ export const ResultIngredients = () => {
                 </>
             ) :
                 (
-                <div className="flex flex-col gap-2 p-3 border border-neutral rounded-xl">
+                <div className="flex flex-col gap-2 p-3 m-3 border border-neutral rounded-xl">
                     <ChosenRow label="Ingredients" values={ingredients.map(i => i.name)}/>
                     <ChosenRow label="Cuisine" values={labelsOf(CUISINE_OPTIONS, preferences.cuisine ?? [])}/>
                     <ChosenRow label="Meal" values={labelsOf(MEAL_TYPE_OPTIONS, preferences.mealType ?? [])}/>

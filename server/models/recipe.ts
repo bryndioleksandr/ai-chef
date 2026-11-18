@@ -138,6 +138,7 @@ const recipeResponseSchema = new Schema({
     difficulty: {type: String, enum: COOKING_DIFFICULTIES, required: true},
     ingredients: {type: [ingredientSchema], minLength: 1, maxLength: 30, required: true},
     steps: {type: [stepsSchema], required: true},
+    totalWeightG: {type: Number, min: 1, max: 50000},
     nutritionMacrosTotal: {type: nutritionMacrosSchema, required: true},
     safety: {type: String},
     image: {type: unsplashImageSchema, default: null}
