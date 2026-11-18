@@ -2,7 +2,7 @@ import {Anthropic} from '@anthropic-ai/sdk';
 import {zodOutputFormat} from '@anthropic-ai/sdk/helpers/zod';
 import type {
     RecipeRequest, RecipeResponse, SaveRecipeInput, SavedRecipe, SavedRecipeSummary, UnsplashImageResponse, Preferences,
-    FilterOptions
+    FilterOptions, Selected, GroupKey, RangeKey
 } from '@ai-chef/shared';
 import {recipeResponseSchema, unsplashImageResponseSchema} from '@ai-chef/shared';
 import {client} from '../config/anthropic';
@@ -11,6 +11,7 @@ import {BadGatewayError, NotFoundError, ServiceUnavailableError, UnprocessableEr
 import {buildUserPrompt, SYSTEM_PROMPT} from './recipe-prompt';
 import {isValidObjectId} from "mongoose";
 import {Recipe} from "../models/recipe";
+import {GROUP_KEYS, RANGE_KEYS} from "@ai-chef/shared";
 
 const MODEL = 'claude-sonnet-5-5';
 const MAX_OUTPUT_TOKENS = 4000;
@@ -212,9 +213,7 @@ export const getRecipe = async (userId: string, id: string): Promise<SavedRecipe
     };
 };
 
-//need to return:
-// from recipeResponse: nutritionMacrosTotal, servings, prepTime, cookTime, difficulty,
-// from recipeRequest: all
+
 export const getRecipesPreferences = async (userId: string): Promise<FilterOptions[]> => {
     const docs = await Recipe.find({userId})
         .sort({createdAt: -1})
@@ -239,5 +238,67 @@ export const getRecipesPreferences = async (userId: string): Promise<FilterOptio
     })
 };
 
+const FIELD_BY_GROUP: Record<GroupKey, string> = {
+    diets: 'recipeRequest.preferences.diet',
+    cuisines: 'recipeRequest.preferences.cuisine',
+    mealTypes: 'recipeRequest.preferences.mealType',
+    ambition: 'recipeRequest.preferences.ambition',
+    difficulty: 'recipeResponse.difficulty',
+    spices: 'recipeRequest.preferences.spices',
+    excluded: 'recipeRequest.preferences.excluded',
+};
 
-// now need to collect all the options from array of preferences and accumulate it in one object to list in filter
+const FIELD_BY_RANGE: Record<RangeKey, string> = {
+    calories: 'recipeResponse.nutritionMacrosTotal.calories',
+    proteinG: 'recipeResponse.nutritionMacrosTotal.proteinG',
+    carbsG: 'recipeResponse.nutritionMacrosTotal.carbsG',
+    fatG: 'recipeResponse.nutritionMacrosTotal.fatG',
+    cookTimeMinutes: 'recipeResponse.cookTimeMinutes',
+    prepTimeMinutes: 'recipeResponse.prepTimeMinutes',
+    servings: 'recipeResponse.servings',
+};
+
+
+
+export const filterSavedRecipes = async (userId:string, filters: Selected):Promise<SavedRecipeSummary[]> => {
+    const {groups, ranges} = filters;
+    const query: Record<string, unknown> = {userId};
+    for (const key of Object.keys(FIELD_BY_GROUP) as GroupKey[]) {
+        const values = groups[key];
+        if (!values?.length) continue;
+        query[FIELD_BY_GROUP[key]] = {$in: values};
+    }
+
+    for (const key of Object.keys(FIELD_BY_RANGE) as RangeKey[]) {
+        const range = ranges[key];
+        if (!range) continue;
+        query[FIELD_BY_RANGE[key]] = {$gte: range.min, $lte: range.max};
+    }
+    const docs = await Recipe.find(query)
+        .sort({createdAt: -1})
+        .limit(LIST_LIMIT)
+        .select(
+            'recipeResponse.title recipeResponse.description recipeResponse.difficulty ' +
+            'recipeResponse.servings recipeResponse.prepTimeMinutes recipeResponse.cookTimeMinutes ' +
+            'recipeResponse.nutritionMacrosTotal.calories recipeResponse.image createdAt',
+        )
+        .lean();
+
+    return docs.map(({_id, createdAt, recipeResponse: r}) => {
+        const image = toUnsplashImage(r.image);
+        return {
+            id: _id.toString(),
+            title: r.title,
+            description: r.description,
+            difficulty: r.difficulty,
+            servings: r.servings,
+            prepTimeMinutes: r.prepTimeMinutes,
+            cookTimeMinutes: r.cookTimeMinutes,
+            calories: r.nutritionMacrosTotal?.calories ?? null,
+            image: image
+                ? {url: image.urls.small, alt: image.alt_description, photographer: image.user.name}
+                : null,
+            createdAt: createdAt.toISOString(),
+        };
+    });
+}

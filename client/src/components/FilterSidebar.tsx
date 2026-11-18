@@ -1,4 +1,4 @@
-import {type AccumulatedFilterOptions, type RangeKey, type Ranges} from "@ai-chef/shared";
+import {type AccumulatedFilterOptions, type Ranges, type Selected} from "@ai-chef/shared";
 import {DIET_LABELS, AMBITION_LABELS, CUISINE_LABELS, MEAL_TYPE_LABELS} from "./ingredients/preferenceOptions.ts";
 import {ChipGroup} from "./ChipGroup.tsx";
 import {RangeSlider} from "./RangeSlider.tsx";
@@ -24,13 +24,6 @@ const RANGES = [
     {key: 'prepTimeMinutes', label: 'Preparing time', unit: 'm'},
     {key: 'servings', label: 'Servings', unit: ''},
 ] as const satisfies readonly {key: keyof Ranges; label: string, unit: 'g' | 'kcal' | 'm' | ''}[];
-
-type GroupKey = (typeof GROUPS)[number]['key'];
-
-export interface Selected {
-    groups: Partial<Record<GroupKey, string[]>>;
-    ranges: Partial<Record<RangeKey, {min: number; max: number}>>;
-}
 
 // eslint-disable-next-line react-refresh/only-export-components
 export const EMPTY_SELECTED: Selected = {groups: {}, ranges: {}};

@@ -8,9 +8,9 @@ import {Spinner} from "../components/Spinner.tsx";
 import {ButtonLink} from "../components/ButtonLink.tsx";
 import {RecipePreview} from "../components/recipes/RecipePreview.tsx";
 import {accumulateFilterOptions} from "../helpers/accumulateObject.ts";
-import {EMPTY_SELECTED, FilterSidebar, type Selected} from "../components/FilterSidebar.tsx";
-import type {AccumulatedFilterOptions} from "@ai-chef/shared";
-
+import {EMPTY_SELECTED, FilterSidebar} from "../components/FilterSidebar.tsx";
+import type {AccumulatedFilterOptions, Selected} from "@ai-chef/shared";
+import {useDebounce} from "../hooks/useDebounce.ts";
 
 type State =
     | {status: 'loading'}
@@ -23,6 +23,8 @@ export const SavedRecipes = () => {
     const [attempt, setAttempt] = useState(0);
     const [accumulatedOptions, setAccumulatedOptions] = useState<AccumulatedFilterOptions | null>(null)
     const [selected, setSelected] = useState<Selected>(EMPTY_SELECTED);
+    const debouncedSelected = useDebounce(selected, 300);
+
 
     const retry = useCallback(() => {
         setState({status: 'loading'});
@@ -45,6 +47,14 @@ export const SavedRecipes = () => {
             });
         return () => controller.abort();
     }, [user, attempt]);
+
+    useEffect(() => {
+        const controller = new AbortController();
+        recipesApi.listFiltered(debouncedSelected, controller.signal)
+            .then(recipes => setState({status: 'ready', recipes}))
+            .catch();
+        return () => controller.abort();
+    }, [debouncedSelected]);
 
     if (!user) return <NotLoggedIn/>;
     if (state.status === 'loading') {

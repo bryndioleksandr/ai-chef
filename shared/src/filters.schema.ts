@@ -5,6 +5,15 @@ import {z} from "zod";
 export const RANGE_KEYS = ['calories', 'proteinG', 'carbsG', 'fatG', 'cookTimeMinutes', 'prepTimeMinutes', 'servings'] as const;
 export type RangeKey = (typeof RANGE_KEYS)[number];
 
+export const GROUP_KEYS = ['diets', 'cuisines', 'mealTypes', 'ambition', 'difficulty', 'spices', 'excluded'] as const;
+export type GroupKey = (typeof GROUP_KEYS)[number];
+
+
+export interface Selected {
+    groups: Partial<Record<GroupKey, string[]>>;
+    ranges: Partial<Record<RangeKey, {min: number; max: number}>>;
+}
+
 const rangeSchema = z.object({min: z.number(), max: z.number()}).nullable();
 
 export const filterOptionsSchema = z.object({
