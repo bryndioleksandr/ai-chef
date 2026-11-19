@@ -40,11 +40,13 @@ const formatIngredient = (i: Ingredient): string => {
     }
 };
 
-export const buildUserPrompt = ({ingredients, preferences: p}: RecipeRequest): string => {
+export const buildUserPrompt = ({ingredients, preferences: p, recipePreview}: RecipeRequest): string => {
     const lines: string[] = ['Ingredients I have:', ...ingredients.map((i) => `- ${formatIngredient(i)}`)];
 
     const mustUse = ingredients.filter((i) => i.mustUse).map((i) => i.name);
     if (mustUse.length) lines.push(`Must use: ${mustUse.join(', ')}`);
+
+    if(recipePreview) lines.push('', `The user chose this dish, build the full recipe for exactly it. ${recipePreview.title}: ${recipePreview.description}. With these main ingredients: ${recipePreview.ingredientsNames.join(',')}`)
 
     if (p) {
         lines.push('', 'Preferences:');
@@ -68,6 +70,14 @@ export const buildUserPrompt = ({ingredients, preferences: p}: RecipeRequest): s
     logger.info('Build prompt: ', lines.join('\n'))
     return lines.join('\n');
 };
+
+export const ASK_RECIPE_PREVIEWS = `You are an experienced chef who creates practical, delicious recipes for home cooks.
+Your task: from the ingredients and preferences the user provides, suggest some related recipe previews so user can choose one to cook.
+Rules:
+There is no need to provide exact amounts of ingredients, etc.
+But still you have to follow proportions of ingredients user entered to create good recipes.
+Return from 1 to 5 recipe previews.
+`
 
 export const SYSTEM_PROMPT = `You are an experienced chef who creates practical, delicious recipes for home cooks.
 

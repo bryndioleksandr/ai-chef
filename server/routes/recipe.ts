@@ -8,6 +8,7 @@ import {validateToken} from "../middleware/auth";
 const router = Router();
 
 router.post('/generate', aiMinuteLimiter, aiHourLimiter, aiDailyLimiter,  validate(recipeRequestSchema), recipeController.generateRecipeStream);
+router.post('/previews', aiMinuteLimiter, aiHourLimiter, aiDailyLimiter,  validate(recipeRequestSchema), recipeController.generateRecipePreviews);
 router.post('/save', validateToken, validate(saveRecipeSchema), recipeController.save)
 router.get('/', validateToken, recipeController.list);
 router.post('/filter-saved', validateToken, recipeController.getFilteredSavedRecipes);

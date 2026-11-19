@@ -1,17 +1,17 @@
 import {Anthropic} from '@anthropic-ai/sdk';
 import {zodOutputFormat} from '@anthropic-ai/sdk/helpers/zod';
-import type {
+import {
     RecipeRequest, RecipeResponse, SaveRecipeInput, SavedRecipe, SavedRecipeSummary, UnsplashImageResponse, Preferences,
-    FilterOptions, Selected, GroupKey, RangeKey
+    FilterOptions, Selected, GroupKey, RangeKey, shortPreviewsListSchema, type RecipePreviewsResponse
 } from '@ai-chef/shared';
 import {recipeResponseSchema, unsplashImageResponseSchema} from '@ai-chef/shared';
 import {client} from '../config/anthropic';
 import {logger} from '../utils';
 import {BadGatewayError, NotFoundError, ServiceUnavailableError, UnprocessableError} from '../utils/AppError';
-import {buildUserPrompt, SYSTEM_PROMPT} from './recipe-prompt';
+import {ASK_RECIPE_PREVIEWS, buildUserPrompt, SYSTEM_PROMPT} from './recipe-prompt';
 import {isValidObjectId} from "mongoose";
 import {Recipe} from "../models/recipe";
-import {GROUP_KEYS, RANGE_KEYS} from "@ai-chef/shared";
+import {searchRecipeImage} from './unsplash';
 
 const MODEL = 'claude-sonnet-5-5';
 const MAX_OUTPUT_TOKENS = 4000;
@@ -302,3 +302,48 @@ export const filterSavedRecipes = async (userId:string, filters: Selected):Promi
         };
     });
 }
+
+export const generatePreviews = async (data: RecipeRequest): Promise<RecipePreviewsResponse> => {
+    let response;
+    try {
+        response = await client.messages.parse(
+            {
+                model: MODEL,
+                max_tokens: MAX_OUTPUT_TOKENS,
+                system: ASK_RECIPE_PREVIEWS,
+                messages: [{role: 'user', content: buildUserPrompt(data)}],
+                output_config: {format: zodOutputFormat(shortPreviewsListSchema)},
+            },
+            {timeout: REQUEST_TIMEOUT_MS},
+        );
+    } catch (err) {
+        throw toAppError(err);
+    }
+
+    logger.info(
+        `Recipe previews generated: in=${response.usage.input_tokens} out=${response.usage.output_tokens} stop=${response.stop_reason}`,
+    );
+
+    if (response.stop_reason === 'refusal') {
+        throw new UnprocessableError('The AI could not create a recipe from this request', 'AI_REFUSED');
+    }
+    if (response.stop_reason === 'max_tokens') {
+        throw new BadGatewayError('AI response was cut off, please try again', 'AI_TRUNCATED');
+    }
+    if (!response.parsed_output) {
+        throw new BadGatewayError('AI returned an empty recipe, please try again', 'AI_INVALID_OUTPUT');
+    }
+
+    const recipePreviews = await Promise.all(
+        response.parsed_output.recipePreviews.map(async (preview) => {
+            try {
+                return {...preview, image: (await searchRecipeImage(preview.imageSearchQuery)) ?? null};
+            } catch (err) {
+                logger.warn(`Preview image search failed: ${err}`);
+                return {...preview, image: null};
+            }
+        }),
+    );
+
+    return {recipePreviews};
+};

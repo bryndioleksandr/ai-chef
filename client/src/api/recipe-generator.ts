@@ -1,6 +1,7 @@
 import {
+    type RecipePreviewWithImage, recipePreviewsResponseSchema,
     type RecipeRequest,
-    type RecipeResponse, type SaveRecipeInput,
+    type RecipeResponse, type SaveRecipeInput, 
     type UnsplashImageResponse,
     unsplashImageResponseSchema
 } from "@ai-chef/shared";
@@ -24,6 +25,15 @@ export const recipeGeneratorApi = {
     //     const res = await api.post<RecipeResponse | string>('/recipe/generate', data);
     //     return res.data;
     // },
+    previews: async (data: RecipeRequest, signal?: AbortSignal): Promise<RecipePreviewWithImage[]> => {
+        const response = await api.post<unknown>('/recipe/previews', data, {signal});
+        const parsed = recipePreviewsResponseSchema.safeParse(response.data);
+        if (!parsed.success) {
+            console.error('Invalid previews from server:', parsed.error);
+            throw new Error('Server returned invalid recipe suggestions');
+        }
+        return parsed.data.recipePreviews;
+    },
     generate: async (data: RecipeRequest, callbacks: StreamCallbacks, signal?:AbortSignal):Promise<RecipeResponse> => {
         const response = await fetch('http://localhost:5501/recipe/generate', {
             method: 'POST',

@@ -18,6 +18,11 @@ export const generateRecipe = async (req: Request, res: Response) => {
     res.status(200).json(recipe);
 };
 
+export const generateRecipePreviews = async (req: Request, res: Response) => {
+    const previews = await recipeService.generatePreviews(req.body as RecipeRequest);
+    res.status(200).json(previews);
+};
+
 export const generateRecipeStream = async (req: Request, res: Response) => {
     res.setHeader('Content-Type', 'text/event-stream');
     res.setHeader('Cache-Control', 'no-cache');

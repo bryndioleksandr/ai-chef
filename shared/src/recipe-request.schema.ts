@@ -1,5 +1,6 @@
 import {z} from 'zod';
 import {ingredientSchema} from './ingredient.schema';
+import {shortRecipePreviewSchema} from './recipes-preview.schema'
 
 export const CUISINES = ['italian', 'asian', 'mexican', 'mediterranean', 'american', 'indian', 'french', 'ukrainian'] as const;
 export const DIETS = ['none', 'vegetarian', 'vegan', 'pescatarian', 'keto', 'gym_lean_bulk', 'gym_bulk', 'gym_cutting'] as const;
@@ -43,6 +44,7 @@ export const preferencesSchema = z.object({
 export const recipeRequestSchema = z.object({
     ingredients: z.array(ingredientSchema).min(1, 'Add at least one ingredient').max(30),
     preferences: preferencesSchema.partial().optional(),
+    recipePreview: shortRecipePreviewSchema.optional(),
 });
 
 export type Cuisine = (typeof CUISINES)[number];
