@@ -1,13 +1,12 @@
-import {Anthropic} from '@anthropic-ai/sdk';
 import {zodOutputFormat} from '@anthropic-ai/sdk/helpers/zod';
 import {
-    RecipeRequest, RecipeResponse, SaveRecipeInput, SavedRecipe, SavedRecipeSummary, UnsplashImageResponse, Preferences,
+    RecipeRequest, RecipeResponse, SaveRecipeInput, SavedRecipe, SavedRecipeSummary, UnsplashImageResponse,
     FilterOptions, Selected, GroupKey, RangeKey, shortPreviewsListSchema, type RecipePreviewsResponse
 } from '@ai-chef/shared';
 import {recipeResponseSchema, unsplashImageResponseSchema} from '@ai-chef/shared';
-import {client} from '../config/anthropic';
+import {client, toAppError} from '../config/anthropic';
 import {logger} from '../utils';
-import {BadGatewayError, NotFoundError, ServiceUnavailableError, UnprocessableError} from '../utils/AppError';
+import {BadGatewayError, NotFoundError, UnprocessableError} from '../utils/AppError';
 import {ASK_RECIPE_PREVIEWS, buildUserPrompt, SYSTEM_PROMPT} from './recipe-prompt';
 import {isValidObjectId} from "mongoose";
 import {Recipe} from "../models/recipe";
@@ -16,36 +15,6 @@ import {searchRecipeImage} from './unsplash';
 const MODEL = 'claude-sonnet-5-5';
 const MAX_OUTPUT_TOKENS = 4000;
 const REQUEST_TIMEOUT_MS = 60_000;
-
-/**
- * Translate anything thrown by the Anthropic SDK into an AppError the client can safely see.
- * Order matters: APIError extends AnthropicError, so the specific check goes first.
- */
-const toAppError = (err: unknown): Error => {
-    if (err instanceof Anthropic.APIError) {
-        if (err instanceof Anthropic.AuthenticationError || err instanceof Anthropic.PermissionDeniedError) {
-            logger.error(`Anthropic auth/permission error: ${err.message}`);
-            return new BadGatewayError('AI service is misconfigured', 'AI_MISCONFIGURED');
-        }
-        if (
-            err instanceof Anthropic.RateLimitError ||
-            err instanceof Anthropic.APIConnectionError ||
-            (err.status !== undefined && err.status >= 500)
-        ) {
-            logger.warn(`Anthropic temporarily unavailable (${err.status ?? 'network'}): ${err.message}`);
-            return new ServiceUnavailableError('AI service is busy, please try again in a moment', 'AI_UNAVAILABLE');
-        }
-        logger.error(`Anthropic API error ${err.status}: ${err.message}`);
-        return new BadGatewayError('AI service returned an error', 'AI_ERROR');
-    }
-
-    if (err instanceof Anthropic.AnthropicError) {
-        logger.warn(`Invalid structured output from model: ${err.message}`);
-        return new BadGatewayError('AI returned an invalid recipe, please try again', 'AI_INVALID_OUTPUT');
-    }
-
-    return err instanceof Error ? err : new Error(String(err));
-};
 
 export const generate = async (data: RecipeRequest): Promise<RecipeResponse> => {
     let response;

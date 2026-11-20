@@ -8,3 +8,4 @@ export * from './types';
 export * from './unsplash-image.schema';
 export * from './filters.schema';
 export * from './recipes-preview.schema';
+export * from './ai-assistant.schema';

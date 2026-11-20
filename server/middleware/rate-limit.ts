@@ -45,6 +45,36 @@ export const aiDailyLimiter = rateLimit({
     },
 });
 
+export const assistantMinuteLimiter = rateLimit({
+    windowMs: 60 * 1000,
+    limit: 10,
+    standardHeaders: 'draft-8',
+    legacyHeaders: false,
+    handler: (_req, res) => {
+        res.status(429).json({
+            error: {
+                code: 'RATE_LIMIT',
+                message: 'Too many messages per minute. Try again later.',
+            }
+        });
+    },
+});
+
+export const assistantHourLimiter = rateLimit({
+    windowMs: 60 * 1000 * 60,
+    limit: 60,
+    standardHeaders: 'draft-8',
+    legacyHeaders: false,
+    handler: (_req, res) => {
+        res.status(429).json({
+            error: {
+                code: 'RATE_LIMIT',
+                message: 'Too many messages per hour. Try again later.',
+            }
+        });
+    },
+});
+
 export const loginMinuteLimiter = rateLimit({
     windowMs: 60 * 1000,
     limit: 8,
