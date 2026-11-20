@@ -1,5 +1,5 @@
 import {z} from 'zod';
-import {COOKING_DIFFICULTIES} from "./recipe-response.schema";
+import {COOKING_DIFFICULTIES, nutritionMacrosSchema} from "./recipe-response.schema";
 import {unsplashImageResponseSchema} from "./unsplash-image.schema";
 
 export const shortRecipePreviewSchema = z.object({
@@ -8,7 +8,8 @@ export const shortRecipePreviewSchema = z.object({
     description: z.string().min(10).describe('One or two sentences describing the dish'),
     totalTimeMinutes: z.number().min(1).max(4320).describe('Active preparation and cooking time in minutes'),
     difficulty: z.enum(COOKING_DIFFICULTIES).describe('Easy = few basic steps, Medium = some technique, Hard = advanced technique or timing, Expert = professional skill'),
-    ingredientsNames: z.array(z.string().max(60)).max(15).describe('List of ingredients for recipe preview')
+    ingredientsNames: z.array(z.string().max(60)).max(15).describe('List of ingredients for recipe preview'),
+    estimatedNutrition: nutritionMacrosSchema.omit({'fiberG':true}).describe('Estimates only, totals for the whole recipe'),
 });
 
 export const shortPreviewsListSchema = z.object({

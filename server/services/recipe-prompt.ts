@@ -46,7 +46,7 @@ export const buildUserPrompt = ({ingredients, preferences: p, recipePreview}: Re
     const mustUse = ingredients.filter((i) => i.mustUse).map((i) => i.name);
     if (mustUse.length) lines.push(`Must use: ${mustUse.join(', ')}`);
 
-    if(recipePreview) lines.push('', `The user chose this dish, build the full recipe for exactly it. ${recipePreview.title}: ${recipePreview.description}. With these main ingredients: ${recipePreview.ingredientsNames.join(',')}`)
+    if(recipePreview) lines.push('', `The user chose this dish, build the full recipe for exactly it. ${recipePreview.title}: ${recipePreview.description}. With these main ingredients: ${recipePreview.ingredientsNames.join(',')}. Aim for roughly ${Math.round(recipePreview.estimatedNutrition.calories)} kcal, ${Math.round(recipePreview.estimatedNutrition.proteinG)} g protein, ${Math.round(recipePreview.estimatedNutrition.carbsG)} g carbs and ${Math.round(recipePreview.estimatedNutrition.fatG)} g fat for the whole recipe.`)
 
     if (p) {
         lines.push('', 'Preferences:');

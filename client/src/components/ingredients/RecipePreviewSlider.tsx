@@ -22,7 +22,10 @@ export const RecipePreviewSlider = ({previews, disabled = false, onChoose}: Reci
     return (
         <div className="flex flex-col gap-2">
             <div className="flex flex-row items-center justify-between">
-                <span>Pick a dish to cook</span>
+                <div className="flex flex-col">
+                    <span>Pick a dish to cook</span>
+                    <span className="text-xs text-neutral">Nutrition is a rough estimate for the whole recipe</span>
+                </div>
                 <span aria-live="polite" className="rounded-full bg-black/60 px-2.5 py-1 text-xs font-medium text-white">
                     {activeIndex + 1} / {previews.length}
                 </span>

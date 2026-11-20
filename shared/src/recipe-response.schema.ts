@@ -8,7 +8,7 @@ const stepsSchema = z.object({
     durationMinutes: z.number().positive().optional().describe('Only include if the step is timed (simmering, baking, resting)'),
 });
 
-const nutritionMacrosSchema = z.object({
+export const nutritionMacrosSchema = z.object({
     calories: z.number().nonnegative().describe('Estimated kcal for the WHOLE recipe (all servings), integer'),
     proteinG: z.number().nonnegative().describe('Estimated grams of protein for the whole recipe'),
     carbsG: z.number().nonnegative().describe('Estimated grams of carbohydrates for the whole recipe'),

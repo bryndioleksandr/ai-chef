@@ -1,4 +1,4 @@
-import {RANGE_KEYS} from "@ai-chef/shared";
+import {type DeepPartial, type Nutritions, RANGE_KEYS} from "@ai-chef/shared";
 import type {
     AccumulatedFilterOptions,
     Ambition,
@@ -9,6 +9,7 @@ import type {
     MealType,
     RangeKey,
 } from "@ai-chef/shared";
+import type {NutritionSwitcher} from "../components/ingredients/NutritionsShow.tsx";
 
 type Range = {min: number; max: number};
 
@@ -70,4 +71,27 @@ export const accumulateFilterOptions = (arr: FilterOptions[]): AccumulatedFilter
         difficulty: Array.from(aggregated.difficulty),
         ranges: aggregated.ranges,
     };
+};
+
+export type PartialNutrition = DeepPartial<Nutritions>;
+
+const NUTRITION_KEYS = ['calories', 'proteinG', 'carbsG', 'fatG', 'fiberG'] as const;
+
+export const toDisplayNutrition = <T extends PartialNutrition>(
+    total: T,
+    servings: number,
+    totalWeightG: number | undefined,
+    mode: NutritionSwitcher,
+): T => {
+    if (mode === 'total') return total;
+
+    const factor = mode === 'serving' ? 1 / servings : totalWeightG ? 100 / totalWeightG : null;
+    if (factor === null) return total;
+
+    const scaled: PartialNutrition = {...total};
+    for (const key of NUTRITION_KEYS) {
+        const value = total[key];
+        if (value !== undefined) scaled[key] = Math.round(value * factor * 10) / 10;
+    }
+    return scaled as T;
 };

@@ -176,7 +176,7 @@ export const listRecipes = async (userId: string): Promise<SavedRecipeSummary[]>
         .select(
             'recipeResponse.title recipeResponse.description recipeResponse.difficulty ' +
             'recipeResponse.servings recipeResponse.prepTimeMinutes recipeResponse.cookTimeMinutes ' +
-            'recipeResponse.nutritionMacrosTotal.calories recipeResponse.image createdAt',
+            'recipeResponse.nutritionMacrosTotal recipeResponse.totalWeightG recipeResponse.image createdAt',
         )
         .lean();
 
@@ -190,7 +190,13 @@ export const listRecipes = async (userId: string): Promise<SavedRecipeSummary[]>
             servings: r.servings,
             prepTimeMinutes: r.prepTimeMinutes,
             cookTimeMinutes: r.cookTimeMinutes,
-            calories: r.nutritionMacrosTotal?.calories ?? null,
+            totalWeightG: r.totalWeightG || undefined,
+            estimatedNutrition: {
+                proteinG: r.nutritionMacrosTotal.proteinG,
+                carbsG: r.nutritionMacrosTotal.carbsG,
+                fatG: r.nutritionMacrosTotal.fatG,
+                calories: r.nutritionMacrosTotal.calories,
+            },
             image: image
                 ? {url: image.urls.small, alt: image.alt_description, photographer: image.user.name}
                 : null,
@@ -280,7 +286,7 @@ export const filterSavedRecipes = async (userId:string, filters: Selected):Promi
         .select(
             'recipeResponse.title recipeResponse.description recipeResponse.difficulty ' +
             'recipeResponse.servings recipeResponse.prepTimeMinutes recipeResponse.cookTimeMinutes ' +
-            'recipeResponse.nutritionMacrosTotal.calories recipeResponse.image createdAt',
+            'recipeResponse.nutritionMacrosTotal recipeResponse.totalWeightG recipeResponse.image createdAt',
         )
         .lean();
 
@@ -294,7 +300,13 @@ export const filterSavedRecipes = async (userId:string, filters: Selected):Promi
             servings: r.servings,
             prepTimeMinutes: r.prepTimeMinutes,
             cookTimeMinutes: r.cookTimeMinutes,
-            calories: r.nutritionMacrosTotal?.calories ?? null,
+            totalWeightG: r.totalWeightG || undefined,
+            estimatedNutrition: {
+                proteinG: r.nutritionMacrosTotal.proteinG,
+                carbsG: r.nutritionMacrosTotal.carbsG,
+                fatG: r.nutritionMacrosTotal.fatG,
+                calories: r.nutritionMacrosTotal.calories,
+            },
             image: image
                 ? {url: image.urls.small, alt: image.alt_description, photographer: image.user.name}
                 : null,

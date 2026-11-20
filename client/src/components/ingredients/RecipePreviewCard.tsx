@@ -1,5 +1,5 @@
 import type {KeyboardEvent} from "react";
-import {ChefHat, Clock} from "lucide-react";
+import {ChefHat, Clock, Flame} from "lucide-react";
 import type {RecipePreview, RecipePreviewWithImage} from "@ai-chef/shared";
 
 interface RecipePreviewCardProps {
@@ -9,7 +9,7 @@ interface RecipePreviewCardProps {
 }
 
 export const RecipePreviewCard = ({preview, disabled = false, onChoose}: RecipePreviewCardProps) => {
-    const {title, description, totalTimeMinutes, difficulty, ingredientsNames, image} = preview;
+    const {title, description, totalTimeMinutes, difficulty, ingredientsNames, image, estimatedNutrition} = preview;
 
     const choose = () => {
         if (!disabled) onChoose(preview);
@@ -50,6 +50,14 @@ export const RecipePreviewCard = ({preview, disabled = false, onChoose}: RecipeP
                         <li className="flex items-center gap-1"><Clock size={12}/>{totalTimeMinutes} min</li>
                         <li className="flex items-center gap-1"><ChefHat size={12}/>{difficulty}</li>
                     </ul>
+                    <p className="flex flex-wrap items-center gap-x-3 text-xs text-neutral">
+                        <span className="flex items-center gap-1 font-medium text-text">
+                            <Flame size={12}/>~{Math.round(estimatedNutrition.calories)} kcal
+                        </span>
+                        <span>P {Math.round(estimatedNutrition.proteinG)} g</span>
+                        <span>C {Math.round(estimatedNutrition.carbsG)} g</span>
+                        <span>F {Math.round(estimatedNutrition.fatG)} g</span>
+                    </p>
                     <p className="line-clamp-3 text-sm text-slate-300">{description}</p>
                 </div>
             </div>

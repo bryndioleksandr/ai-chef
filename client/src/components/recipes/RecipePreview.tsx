@@ -6,13 +6,12 @@ const formatDate = (iso: string) =>
     new Date(iso).toLocaleDateString(undefined, {day: 'numeric', month: 'short', year: 'numeric'});
 
 export const RecipePreview = ({recipe}: { recipe: SavedRecipeSummary }) => {
-    const {id, title, description, difficulty, servings, prepTimeMinutes, cookTimeMinutes, calories, image, createdAt} = recipe;
+    const {id, title, description, difficulty, servings, prepTimeMinutes, cookTimeMinutes, estimatedNutrition, image, createdAt} = recipe;
 
     const stats = [
         {icon: <Clock size={14}/>, text: `${prepTimeMinutes + cookTimeMinutes} min`},
         {icon: <Users size={14}/>, text: `${servings}`},
         {icon: <ChefHat size={14}/>, text: difficulty},
-        ...(calories !== null ? [{icon: <Flame size={14}/>, text: `${Math.round(calories)} kcal`}] : []),
     ];
 
     return (
@@ -47,6 +46,14 @@ export const RecipePreview = ({recipe}: { recipe: SavedRecipeSummary }) => {
                         <li key={text} className="flex items-center gap-1">{icon}{text}</li>
                     ))}
                 </ul>
+                <p className="flex flex-wrap items-center gap-x-3 text-xs text-neutral">
+                    <span className="flex items-center gap-1 font-medium text-text">
+                        <Flame size={12}/>~{Math.round(estimatedNutrition.calories)} kcal
+                    </span>
+                    <span>P {Math.round(estimatedNutrition.proteinG)} g</span>
+                    <span>C {Math.round(estimatedNutrition.carbsG)} g</span>
+                    <span>F {Math.round(estimatedNutrition.fatG)} g</span>
+                </p>
                 <span className="text-xs text-neutral/70">Saved {formatDate(createdAt)}</span>
             </div>
         </Link>

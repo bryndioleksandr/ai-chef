@@ -1,9 +1,10 @@
 import {type ReactNode, useState} from "react";
 import {ChefHat, Clock, Flame, Info, Users} from "lucide-react";
-import type {DeepPartial, Nutritions, RecipeResponse, UnsplashImageResponse} from "@ai-chef/shared";
+import type {DeepPartial, RecipeResponse, UnsplashImageResponse} from "@ai-chef/shared";
 import {Skeleton} from "../Skeleton.tsx";
 import {capitalize} from "./preferenceOptions.ts";
 import {NutritionsShow, type NutritionSwitcher} from "./NutritionsShow.tsx";
+import {toDisplayNutrition} from "../../helpers/accumulateObject.ts";
 
 type PartialRecipe = DeepPartial<RecipeResponse>;
 
@@ -30,29 +31,6 @@ const formatQuantity = (quantity: NonNullable<PartialRecipe['ingredients']>[numb
 };
 
 const NUTRITION_TITLES: Record<NutritionSwitcher, string> = {total: 'whole recipe', serving: 'per serving', '100g': 'per 100 g'};
-
-type PartialNutrition = DeepPartial<Nutritions>;
-
-const toDisplayNutrition = (
-    total: PartialNutrition,
-    servings: number,
-    totalWeightG: number | undefined,
-    mode: NutritionSwitcher,
-): PartialNutrition => {
-    if (mode === 'total') return total;
-
-    const factor = mode === 'serving' ? 1 / servings : totalWeightG ? 100 / totalWeightG : null;
-    if (factor === null) return total;
-
-    const scale = (v?: number) => (v === undefined ? undefined : Math.round(v * factor * 10) / 10);
-    return {
-        calories: scale(total.calories),
-        proteinG: scale(total.proteinG),
-        carbsG: scale(total.carbsG),
-        fatG: scale(total.fatG),
-        fiberG: scale(total.fiberG),
-    };
-};
 
 const SectionTitle = ({children}: { children: ReactNode }) => (
     <h3 className="text-sm font-semibold uppercase tracking-wide text-neutral">{children}</h3>
@@ -211,7 +189,7 @@ export const RecipeResult = ({recipe, image, isStreaming}: RecipeResultProps) =>
             <section className="flex flex-col gap-3">
                 <div className="flex justify-between items-end">
                     <SectionTitle>Nutrition ({NUTRITION_TITLES[nutritionMode]})</SectionTitle>
-                    {recipe && <NutritionsShow value={nutritionMode} onChange={setNutritionMode} has100g={totalWeightG !== undefined}/>}
+                    {!isStreaming && <NutritionsShow value={nutritionMode} onChange={setNutritionMode} has100g={totalWeightG !== undefined}/>}
                 </div>
                 {macros && nutrition ? (
                     <>
