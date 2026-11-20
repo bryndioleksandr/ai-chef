@@ -13,6 +13,7 @@ import {ArrowLeft, Bookmark, Check, Loader2, Sparkles, Square} from "lucide-reac
 import {isAxiosError} from "axios";
 import {parseApiError} from "../../helpers/errors.ts";
 import {RecipePreviewSlider} from "./RecipePreviewSlider.tsx";
+import {AssistantWidget} from "../assistant/AssistantWidget.tsx";
 import {ButtonLink} from "../ButtonLink.tsx";
 import {RecipePreferences} from "./RecipePreferences.tsx";
 import {recipeGeneratorApi} from "../../api/recipe-generator.ts";
@@ -294,6 +295,10 @@ export const ResultIngredients = () => {
             <div className="flex">
                 <RecipeResult recipe={recipe ?? streamedRecipe ?? {}} image={image} isStreaming={isGenerating}/>
             </div>
+
+            {recipe && !isGenerating && (
+                <AssistantWidget context={{type: 'generatedRecipe', recipe}}/>
+            )}
 
             {recipe && !isGenerating && (
                 <div className="flex flex-col gap-2 p-3">

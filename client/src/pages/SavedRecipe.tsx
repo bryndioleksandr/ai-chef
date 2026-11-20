@@ -8,6 +8,7 @@ import {useSelector} from "../store/store.ts";
 import {NotLoggedIn} from "../components/NotLoggedIn.tsx";
 import {Spinner} from "../components/Spinner.tsx";
 import {RecipeResult} from "../components/ingredients/RecipeResult.tsx";
+import {AssistantWidget} from "../components/assistant/AssistantWidget.tsx";
 
 type State =
     | {status: 'loading'}
@@ -45,7 +46,10 @@ export const SavedRecipe = () => {
             )}
             {state.status === 'error' && <p role="alert" className="py-16 text-center">{state.message}</p>}
             {state.status === 'ready' && (
-                <RecipeResult recipe={state.data.recipe} image={state.data.image} isStreaming={false}/>
+                <>
+                    <RecipeResult recipe={state.data.recipe} image={state.data.image} isStreaming={false}/>
+                    <AssistantWidget key={state.data.id} context={{type: 'savedRecipe', id: state.data.id}}/>
+                </>
             )}
         </div>
     );

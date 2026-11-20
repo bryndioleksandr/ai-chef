@@ -6,7 +6,7 @@ import {getRecipe} from "./recipe";
 import {ASSISTANT_SYSTEM_PROMPT} from "./assistant-prompt";
 
 const MODEL = 'claude-haiku-5-5';
-const MAX_OUTPUT_TOKENS = 600;
+const MAX_OUTPUT_TOKENS = 2000;
 const REQUEST_TIMEOUT_MS = 30_000;
 
 export const askAssistantChat = async (data: AssistantChatRequest, userId: string): Promise<string> => {

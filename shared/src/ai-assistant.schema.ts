@@ -30,5 +30,6 @@ export const assistantChatResponseSchema = z.object({
     reply: z.string(),
 });
 
+export type ContextType = z.infer<typeof contextSchema>
 export type AssistantChatRequest = z.infer<typeof assistantChatRequestSchema>;
 export type AssistantChatResponse = z.infer<typeof assistantChatResponseSchema>;
